@@ -1,0 +1,11 @@
+# Local-only source material, archives and scratch files
+archive/
+_work/
+*.zip
+node_modules/
+.deploy/
+
+# OS and log noise
+.DS_Store
+Thumbs.db
+*.log

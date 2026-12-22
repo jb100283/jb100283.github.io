@@ -10,11 +10,11 @@
 
 **内容扩充：**首页新增 **Colour Index**——7 张资料包彩图作为大图，点击可开灯箱并切换；五个栏目页各自增加新的内容区块（Finish library、Reading a build file、Environment-fit matrix、The record、The floor in colour + Line card），Board Room 从 8 个扩展到全部 14 个产品素材。
 
-**本轮主视觉：**新增原创 **JB 徽记**——酸绿切角焊盘底板上的粗笔画 J、B 与铜橙“过孔”圆点；已用于六个页面的 header / footer、首页首屏的旋转贴纸（最大 150px）、favicon 与 apple-touch-icon。设计、文件清单和使用规范见 [docs/jb-logo.md](docs/jb-logo.md)。
+**标志第二版：**上一版粗重的方盒徽记已撤下。新版是沿用站点 Bebas Neue 展示字形的 **JB/** 字标：酸绿 `JB` + 铜橙斜线，与 `PCBA / SZ`、`FIG. 08 / …` 的斜线分隔语言一致。已用于六个页面的 header / footer、首页首屏的透明大字（不旋转、不铺底色）、favicon 与 apple-touch-icon。设计、文件清单和使用规范见 [docs/jb-logo.md](docs/jb-logo.md)。
 
 Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做成一块“通电的板”：32 层、12 oz、80,000 CPH 这些数字成为画面的主角，再用克制的等宽字体标签和线框把工业感收住。其余两套方案与对比入口已完整归档到本地 `archive/three-directions/`，不会出现在公开网站上。
 
-> 品牌说明：来源 LOGO 已全部去除。站点使用本次新造的 **NORTHTRACE** 文字商标，现与本轮原创的 **JB** 图形徽记组成 **JB × NORTHTRACE** 品牌组合。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
+> 品牌说明：来源 LOGO 已全部去除。站点使用本次新造的 **NORTHTRACE** 文字商标，现与本轮原创的 **JB/** 字标组成 **JB × NORTHTRACE** 品牌组合。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
 
 ---
 
@@ -104,7 +104,7 @@ D:\网站
 │  ├─ process-images.py       14 张抠图 + 3 张工厂裁切图生成脚本（Pillow + numpy）
 │  └─ process-colour-images.py 彩图图库 + 4 张彩色车间图的来源、重编码脚本（Pillow）
 ├─ assets/
-│  ├─ favicon.svg             JB 主徽记 SVG favicon
+│  ├─ favicon.svg             JB/ 方形图标 SVG favicon
 │  ├─ apple-touch-icon.png    180×180 JB 主屏幕图标
 │  ├─ brand/                  JB 徽记 SVG / PNG 与深浅底横向组合标
 │  ├─ fonts/                  Bebas Neue / Space Grotesk / IBM Plex Mono 为现行使用；

@@ -126,6 +126,14 @@ try {
       assert.match(await page.locator('.nf-footer').innerText(), /Contact/i);
       assert.doesNotMatch(await page.locator('.nf-footer').innerText(), /Precision Journal|Blueprint|Editions/i);
     });
+    await step('JB monogram loads in header, hero seal and footer with an accessible brand label', async () => {
+      await page.waitForFunction(() => [...document.querySelectorAll('.nf-brand__mark, .nf-hero__seal img')].every((img) => img.complete && img.naturalWidth > 0));
+      assert.equal(await page.locator('.nf-header .nf-brand__mark').count(), 1);
+      assert.equal(await page.locator('.nf-footer .nf-brand__mark').count(), 1);
+      assert.equal(await page.locator('.nf-hero__seal img[src="assets/brand/jb-mark.svg"]').count(), 1);
+      assert.match(await page.locator('.nf-header .nf-brand').getAttribute('aria-label'), /JB/);
+      assert.match(await page.locator('.nf-footer .nf-brand').getAttribute('aria-label'), /JB/);
+    });
     await step('renders 14 room items, 8 industries, 6 gates and 5 flow steps', async () => {
       assert.equal(await page.locator('#boardList .room__item').count(), 14);
       assert.equal(await page.locator('#industryGridB .b-industry').count(), 6);
@@ -251,6 +259,8 @@ try {
         assert.deepEqual(await page.locator('.nf-footer__col a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
         assert.equal(await page.locator('.nf-header .nf-brand').getAttribute('href'), 'index.html');
         assert.equal(await page.locator('.nf-footer .nf-brand').getAttribute('href'), 'index.html');
+        assert.equal(await page.locator('.nf-header .nf-brand__mark').count(), 1);
+        assert.equal(await page.locator('.nf-footer .nf-brand__mark').count(), 1);
         assert.equal(await page.locator('[data-rfq-form]').count(), 1);
         assert.equal(await page.locator('#quote').count(), 1);
         assert.equal(await page.locator('a[href="#capabilities"], a[href="#builds"], a[href="#industries"], a[href="#quality"], a[href="#factory"]').count(), 0);

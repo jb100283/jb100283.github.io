@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0C1B17"/>
-  <path d="M14 47V17h8l20 20V17h8v30h-8L22 27v20z" fill="#F7FAF8"/>
-  <rect x="43" y="10" width="11" height="11" fill="#FFD43B"/>
-  <path d="M10 52h44" stroke="#0E47F2" stroke-width="4"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="jbTitle"><title id="jbTitle">JB — NORTHTRACE PCBA monogram</title><path d="M0 0H440L512 72V512H72L0 440Z" fill="#C8F53F"/><g fill="none" stroke="#070C0A" stroke-width="64" stroke-linejoin="miter" stroke-linecap="square"><path d="M88 96 H182 V350 Q182 436 96 436 Q58 436 34 414"/><path d="M256 96 V436 M256 96 H370 Q442 96 442 166 Q442 232 370 232 H256 M256 232 H386 Q468 232 468 318 Q468 436 370 436 H256"/></g><circle cx="456" cy="53" r="16" fill="#FF7B47"/></svg>

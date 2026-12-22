@@ -1,4 +1,4 @@
-# NORTHTRACE · Night Fab
+# JB × NORTHTRACE · Night Fab
 
 **已上线：https://jb100283.github.io/**  
 源码仓库：https://github.com/jb100283/jb100283.github.io  
@@ -8,11 +8,13 @@
 
 **导航栏的五个栏目现在各自是独立页面**：Capabilities、Builds、Industries、Quality、Factory。桌面导航、移动导航和页脚 Explore 链接都指向各自的 HTML 页面；每个页面有独立 URL、标题、面包屑、当前导航高亮和表单，首页保留完整概览。
 
-**本轮扩充：**首页新增 **Colour Index**——7 张资料包彩图作为大图，点击可开灯箱并切换；五个栏目页各自增加新的内容区块（Finish library、Reading a build file、Environment-fit matrix、The record、The floor in colour + Line card），Board Room 从 8 个扩展到全部 14 个产品素材。
+**内容扩充：**首页新增 **Colour Index**——7 张资料包彩图作为大图，点击可开灯箱并切换；五个栏目页各自增加新的内容区块（Finish library、Reading a build file、Environment-fit matrix、The record、The floor in colour + Line card），Board Room 从 8 个扩展到全部 14 个产品素材。
+
+**本轮主视觉：**新增原创 **JB 徽记**——酸绿切角焊盘底板上的粗笔画 J、B 与铜橙“过孔”圆点；已用于六个页面的 header / footer、首页首屏的旋转贴纸（最大 150px）、favicon 与 apple-touch-icon。设计、文件清单和使用规范见 [docs/jb-logo.md](docs/jb-logo.md)。
 
 Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做成一块“通电的板”：32 层、12 oz、80,000 CPH 这些数字成为画面的主角，再用克制的等宽字体标签和线框把工业感收住。其余两套方案与对比入口已完整归档到本地 `archive/three-directions/`，不会出现在公开网站上。
 
-> 品牌说明：来源 LOGO 已全部去除，站点统一使用为本次演示新造的中性文字商标 **NORTHTRACE**（无图形标）。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
+> 品牌说明：来源 LOGO 已全部去除。站点使用本次新造的 **NORTHTRACE** 文字商标，现与本轮原创的 **JB** 图形徽记组成 **JB × NORTHTRACE** 品牌组合。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
 
 ---
 
@@ -73,10 +75,10 @@ npm test                  # 交互测试 + axe 无障碍审计
 
 当前测试结果（本地与 GitHub Pages 线上地址均已通过）：
 
-- **交互 / 响应式 / reduced-motion：16 / 16 通过，0 运行时错误**。覆盖首页结构、**Colour Index 七图灯箱（点击、下一张/上一张、方向键、Esc、焦点归还）**、能力 Tab、14 项 Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、五个导航目标页的独立标题/面包屑/当前项/新增内容、点击导航跳转、Builds 页弹窗与 RFQ、移动端初始不跳滚动、移动菜单跨页跳转、六页 × 390/375/320 无横向溢出、reduced-motion。
+- **交互 / 响应式 / reduced-motion：17 / 17 通过，0 运行时错误**。覆盖首页结构、**JB 徽记在 header / footer / 首屏加载与品牌可访问名称**、**Colour Index 七图灯箱（点击、下一张/上一张、方向键、Esc、焦点归还）**、能力 Tab、14 项 Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、五个导航目标页的独立标题/面包屑/当前项/新增内容、点击导航跳转、Builds 页弹窗与 RFQ、移动端初始不跳滚动、移动菜单跨页跳转、六页 × 390/375/320 无横向溢出、reduced-motion。
 - **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：17 个审计状态，0 违规**。状态：六个页面 × 桌面/移动共 12 个初始状态，首页桌面/移动产品弹窗 + 彩色灯箱共 4 个状态，加首页移动导航 1 个状态。栏目页使用 `sr-only` 的 h1 + 章节 h2，保持正确的标题层级。
 - 桌面 1440×1000 与移动 390×844 已截图目检；图片加载失败为 0。
-- GitHub Pages 已启用并强制 HTTPS；本轮扩充后的线上复测与本地一致：六个页面全部返回 HTTP 200，交互 16/16、axe 17 个状态 0 违规（测试对线上网络瞬时重置做了有限的加载重试）。
+- GitHub Pages 已启用并强制 HTTPS；加入 JB 徽记后的线上复测与本地一致：六个页面全部返回 HTTP 200，交互 17/17、axe 17 个状态 0 违规（测试对线上网络瞬时重置做了有限的加载重试）。
 
 > 以上是自动化与人工检查结论；正式上线前仍应由站点所有者核实文案数字、表单接收端、隐私说明与品牌使用。
 
@@ -96,13 +98,15 @@ D:\网站
 │                             6 质量关卡、5 步流程、7 里程碑、14 个产品素材条目
 ├─ styles/
 │  ├─ base.css                重置、变量、按钮、表单、弹窗、reveal、reduced-motion
-│  └─ night-fab.css           最终主题样式
+│  └─ night-fab.css           最终主题样式（含 JB 徽记在 header / footer / 首屏的应用）
 ├─ scripts/
 │  ├─ app.js                  Tab、Board Room、弹窗、表单、移动导航、sprite、计数/显现
 │  ├─ process-images.py       14 张抠图 + 3 张工厂裁切图生成脚本（Pillow + numpy）
 │  └─ process-colour-images.py 彩图图库 + 4 张彩色车间图的来源、重编码脚本（Pillow）
 ├─ assets/
-│  ├─ favicon.svg             新绘中性几何 “N” 图标
+│  ├─ favicon.svg             JB 主徽记 SVG favicon
+│  ├─ apple-touch-icon.png    180×180 JB 主屏幕图标
+│  ├─ brand/                  JB 徽记 SVG / PNG 与深浅底横向组合标
 │  ├─ fonts/                  Bebas Neue / Space Grotesk / IBM Plex Mono 为现行使用；
 │  │                          其余归档主题字体与全部 OFL 许可文本一并保留
 │  └─ images/
@@ -111,7 +115,8 @@ D:\网站
 │     └─ factory/             3 张已去除可见标识的旧裁切图 + 4 张新增彩色车间图
 ├─ docs/
 │  ├─ asset-map.md            图片来源、裁切坐标、排除项
-│  └─ screenshots/            home-desktop.png · home-mobile.png · home-dialog.png · home-colour.png
+│  ├─ jb-logo.md              JB 标志概念、文件清单、色值与使用规范
+│  └─ screenshots/            home-desktop.png · home-mobile.png · home-dialog.png · home-colour.png · jb-logo-sheet.png
 ├─ tests/
 │  ├─ interactions.mjs        Playwright 交互、响应式与动效降级测试
 │  └─ accessibility.mjs       axe-core 审计
@@ -133,7 +138,7 @@ D:\网站
 - **产品图**：14 张由 `scripts/process-images.py` 从原始 JPG 抠出透明底并转 WebP；背景识别只处理与画面边缘连通的白色区域，保留板内浅色器件。产品英文名/规格为基于可见板型的编辑命名，不是厂商料号或性能承诺；弹窗内有免责声明。
 - **工厂图**：只使用 3 张裁切图（`factory-line-tall.jpg`、`factory-line-wide.jpg`、`factory-operator.jpg`），裁切区域避开设备屏幕、品牌铭牌与标识，再用 CSS 做降饱和、微对比和颗粒叠层。完整工厂原图不上线。
 - **完全不用**：来源 LOGO 文件及变体、证书徽章、证书扫描件、带明显他方品牌的客户案例图片、中文原文。
-- **品牌**：全部替换为新造中性文字商标 NORTHTRACE；认证仅保留纯文字标签，不含认证机构图形。
+- **品牌**：来源 LOGO 全部去除；使用新造 **NORTHTRACE** 文字商标，并加入本轮原创的 **JB** 图形徽记组成组合标（徽记与组合标文件见 [docs/jb-logo.md](docs/jb-logo.md)）。认证仅保留纯文字标签，不含认证机构图形。
 - **图片实物丝印**：板上极小的器件/连接器丝印是产品照片的物理细节，不是来源公司 LOGO；如要求“绝对零他方字样”，需重新拍摄或对具体板子做局部修图，本交付未逐一抹除元件小字。
 - 具体原图对应、裁切坐标见 [docs/asset-map.md](docs/asset-map.md)。
 

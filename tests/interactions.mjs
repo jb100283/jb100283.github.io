@@ -113,12 +113,41 @@ try {
       assert.match(await page.locator('.nf-footer').innerText(), /Contact/i);
       assert.doesNotMatch(await page.locator('.nf-footer').innerText(), /Precision Journal|Blueprint|Editions/i);
     });
-    await step('renders 8 room items, 8 industries, 6 gates and 5 flow steps', async () => {
-      assert.equal(await page.locator('#boardList .room__item').count(), 8);
+    await step('renders 14 room items, 8 industries, 6 gates and 5 flow steps', async () => {
+      assert.equal(await page.locator('#boardList .room__item').count(), 14);
       assert.equal(await page.locator('#industryGridB .b-industry').count(), 6);
       assert.equal(await page.locator('#qualityGatesB .b-gate').count(), 6);
       assert.equal(await page.locator('#processRailB .nf-flow__step').count(), 5);
       assert.equal(await page.locator('.nf-tablist [role="tab"]').count(), 4);
+    });
+    await step('colour index opens a seven-plate lightbox with button and keyboard navigation', async () => {
+      const triggers = page.locator('[data-colour]');
+      assert.equal(await triggers.count(), 7);
+      const dialog = page.locator('#colourDialog');
+      await triggers.first().click();
+      await page.waitForTimeout(220);
+      assert.equal(await dialog.evaluate((d) => d.open), true);
+      assert.equal(await page.locator('#colourDialogTitle').textContent(), 'Red solder mask');
+      assert.equal(await page.locator('#colourDialogCount').textContent(), 'C / 01 of 07');
+      await dialog.locator('[data-colour-next]').click();
+      assert.equal(await page.locator('#colourDialogTitle').textContent(), 'Blue solder mask');
+      assert.equal(await page.locator('#colourDialogCount').textContent(), 'C / 02 of 07');
+      assert.match(await page.locator('#colourDialogImage').getAttribute('src'), /blue-solder-mask\.webp$/);
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('#colourDialogTitle').textContent(), 'Gold on green');
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('#colourDialogTitle').textContent(), 'Blue solder mask');
+      await dialog.locator('[data-colour-close]').click();
+      await page.waitForTimeout(160);
+      assert.equal(await dialog.evaluate((d) => d.open), false);
+      assert.equal(await triggers.first().evaluate((el) => document.activeElement === el), true);
+      await triggers.last().click();
+      await page.waitForTimeout(180);
+      assert.equal(await page.locator('#colourDialogTitle').textContent(), 'Black & gold');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
+      assert.equal(await dialog.evaluate((d) => d.open), false);
+      assert.equal(await triggers.last().evaluate((el) => document.activeElement === el), true);
     });
     await step('capability tabs switch by click and arrow keys', async () => {
       const fabPanel = page.locator('#cap-panel-fab');
@@ -202,7 +231,7 @@ try {
         await gotoAndSettle(cfg.file);
         assert.equal(await page.locator('h1').count(), 1);
         assert.equal(await page.locator('h1').innerText(), cfg.title);
-        assert.match(await page.locator('.nf-head h2').innerText(), cfg.heading);
+        assert.match(await page.locator('.nf-head h2').first().innerText(), cfg.heading);
         assert.equal(await page.locator('.nf-crumbs__current').textContent(), cfg.label);
         assert.deepEqual(await page.locator('.nf-nav a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
         assert.deepEqual(await page.locator('#mobileNav nav a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
@@ -215,16 +244,23 @@ try {
         if (cfg.file === 'capabilities.html') {
           assert.equal(await page.locator('.nf-tablist [role="tab"]').count(), 4);
           assert.equal(await page.locator('.nf-panel:not([hidden])').count(), 1);
+          assert.equal(await page.locator('#finishes .nf-finish__card').count(), 3);
         } else if (cfg.file === 'builds.html') {
-          assert.equal(await page.locator('#boardList .room__item').count(), 8);
+          assert.equal(await page.locator('#boardList .room__item').count(), 14);
           assert.match(await page.locator('#boardStage h3').innerText(), /ARM Control/);
+          assert.equal(await page.locator('#read-a-build .nf-explain__step').count(), 3);
         } else if (cfg.file === 'industries.html') {
           assert.equal(await page.locator('#industryGridB .b-industry').count(), 6);
+          assert.equal(await page.locator('#fit .nf-fit__row:not(.nf-fit__row--labels)').count(), 6);
         } else if (cfg.file === 'quality.html') {
           assert.equal(await page.locator('#qualityGatesB .b-gate').count(), 6);
+          assert.equal(await page.locator('#record .nf-record__card').count(), 4);
         } else if (cfg.file === 'factory.html') {
           assert.equal(await page.locator('#processRailB .nf-flow__step').count(), 5);
           assert.equal(await page.locator('.nf-history li').count(), 6);
+          assert.equal(await page.locator('#floorcolour .nf-floorcolour__lead').count(), 1);
+          assert.equal(await page.locator('#floorcolour .nf-floorcolour__card').count(), 3);
+          assert.equal(await page.locator('#floorcolour .nf-linecard__list > div').count(), 6);
         }
       }
     });
@@ -232,11 +268,11 @@ try {
       await gotoAndSettle('index.html');
       await page.locator('.nf-nav a[href="quality.html"]').click();
       await page.waitForURL('**/quality.html');
-      assert.match(await page.locator('.nf-head h2').innerText(), /Zero\s*blind spots\./);
+      assert.match(await page.locator('.nf-head h2').first().innerText(), /Zero\s*blind spots\./);
       assert.equal(await page.locator('.nf-nav a[aria-current="page"]').getAttribute('href'), 'quality.html');
       await page.locator('.nf-nav a[href="capabilities.html"]').click();
       await page.waitForURL('**/capabilities.html');
-      assert.match(await page.locator('.nf-head h2').innerText(), /The hard part,\s*handled\./);
+      assert.match(await page.locator('.nf-head h2').first().innerText(), /The hard part,\s*handled\./);
       assert.equal(await page.locator('.nf-nav a[aria-current="page"]').getAttribute('href'), 'capabilities.html');
       await page.locator('.nf-header .nf-brand').click();
       await page.waitForURL('**/index.html');
@@ -284,7 +320,7 @@ try {
       await menu.locator('nav a').first().click();
       await page.waitForURL('**/capabilities.html');
       await page.waitForTimeout(120);
-      assert.match(await page.locator('.nf-head h2').innerText(), /The hard part,\s*handled\./);
+      assert.match(await page.locator('.nf-head h2').first().innerText(), /The hard part,\s*handled\./);
       assert.equal(await menu.isVisible(), false);
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
       await toggle.click();

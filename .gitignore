@@ -4,6 +4,7 @@ _work/
 *.zip
 node_modules/
 .deploy/
+seo-audit/
 
 # OS and log noise
 .DS_Store

@@ -246,6 +246,58 @@
     projectDialog.addEventListener('close', syncScrollLock);
   }
 
+  /* ── Colour index lightbox ───────────────────────────────────── */
+  function initColourLightbox() {
+    const dialog = $('#colourDialog');
+    const slides = $$('[data-colour]');
+    if (!dialog || !slides.length) return;
+    const image = $('#colourDialogImage');
+    const title = $('#colourDialogTitle');
+    const caption = $('#colourDialogCaption');
+    const code = $('#colourDialogCode');
+    const count = $('#colourDialogCount');
+    let current = 0;
+    let lastTrigger = null;
+
+    function render(index) {
+      current = (index + slides.length) % slides.length;
+      const trigger = slides[current];
+      const source = $('img', trigger);
+      if (!source || !image || !title || !caption || !code || !count) return;
+      image.src = source.currentSrc || source.getAttribute('src');
+      image.alt = source.alt || '';
+      title.textContent = trigger.dataset.title || '';
+      caption.textContent = trigger.dataset.caption || '';
+      code.textContent = trigger.dataset.code || '';
+      count.textContent = `C / ${pad(current + 1)} of ${pad(slides.length)}`;
+    }
+
+    slides.forEach((trigger, index) => {
+      trigger.addEventListener('click', () => {
+        render(index);
+        lastTrigger = trigger;
+        if (!dialog.open) dialog.showModal();
+        syncScrollLock();
+        window.setTimeout(() => $('.colour-dialog__close', dialog)?.focus(), 30);
+      });
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) { dialog.close(); return; }
+      if (event.target.closest('[data-colour-close]')) { dialog.close(); return; }
+      if (event.target.closest('[data-colour-next]')) { render(current + 1); return; }
+      if (event.target.closest('[data-colour-prev]')) { render(current - 1); }
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') { event.preventDefault(); render(current + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); render(current - 1); }
+    });
+    dialog.addEventListener('close', () => {
+      syncScrollLock();
+      if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+    });
+  }
+  initColourLightbox();
+
   /* ── RFQ form ────────────────────────────────────────────────── */
   function fieldError(form, name, message) {
     const control = form.elements.namedItem(name);

@@ -76,13 +76,45 @@
             <p class="nf-kicker"><b>02</b> // The board room</p>
             <h2 id="roomTitle">Selected<br><span>builds.</span></h2>
           </div>
-          <p class="nf-head__intro">Eight boards from the supplied library. Use the index to switch between builds, then open the file for specs and the full note.</p>
+          <p class="nf-head__intro">Fourteen boards from the supplied library. Use the index to switch between builds, then open the file for specs and the full note.</p>
         </header>
         <div class="room reveal">
           <div class="room__list" id="boardList" role="group" aria-label="Select a reference build"></div>
           <div class="room__stage" id="boardStage" aria-live="polite"></div>
         </div>
         <p class="nf-micro">Reference photographs from the supplied library. Names are descriptive. No source logos or brand marks are shown.</p>
+      </div>
+    </section>
+
+
+    <!-- ── Reading a build file ────────────────────────────── -->
+    <section class="nf-section nf-explain" id="read-a-build" aria-labelledby="explainTitle">
+      <div class="container">
+        <header class="nf-head reveal">
+          <div>
+            <p class="nf-kicker"><b>+</b> // Reading a build file</p>
+            <h2 id="explainTitle">A board is<br><span>a set of choices.</span></h2>
+          </div>
+          <p class="nf-head__intro">Every entry in the Board Room is a visual reference, not a datasheet. These are the three things to look at first.</p>
+        </header>
+        <ol class="nf-explain__grid reveal">
+          <li class="nf-explain__step">
+            <span class="nf-explain__no">01 / BOARD</span>
+            <h3>What is on it?</h3>
+            <p>Start with the outline, connectors and package types. Mixed SMT and through-hole, a pluggable terminal block or a card-edge finger each point to a different assembly route.</p>
+          </li>
+          <li class="nf-explain__step">
+            <span class="nf-explain__no">02 / FINISH</span>
+            <h3>How does it read?</h3>
+            <p>Solder mask, pad finish and silkscreen create contrast. A red or blue mask is not a performance claim; it is one more choice in the fabrication drawing.</p>
+          </li>
+          <li class="nf-explain__step">
+            <span class="nf-explain__no">03 / CONTEXT</span>
+            <h3>Where will it work?</h3>
+            <p>The same small board can be an RF front end, a sensor node or a controller. Use the build file to ask better questions about temperature, impedance and test coverage.</p>
+          </li>
+        </ol>
+        <p class="nf-explain__more">Have a board of your own in mind? <a href="#quote">Start an RFQ with your Gerber and BOM</a>.</p>
       </div>
     </section>
 

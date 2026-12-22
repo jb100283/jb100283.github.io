@@ -58,6 +58,11 @@ for (const view of [{ key: 'desktop', width: 1440, height: 1000, mobile: false }
       await audit(page, `${view.key}-product-dialog`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(100);
+      await page.locator('[data-colour]').first().click();
+      await page.waitForTimeout(220);
+      await audit(page, `${view.key}-colour-dialog`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(120);
       if (view.mobile) {
         await page.locator('[data-nav-toggle]').click();
         await page.waitForTimeout(180);

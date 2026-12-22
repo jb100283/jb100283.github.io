@@ -28,7 +28,7 @@ Notes:
 - English product names and descriptions are editorially written labels for the visual references; they describe the visible board type. They are not manufacturer part numbers or performance guarantees. The small print in each product dialog says so explicitly.
 - Tiny component markings and connector silkscreen on the photographed boards are incidental physical details, not company branding, certification graphics or logo files.
 - The “photo library” products are presented as **reference builds**, not as named customer case studies.
-- The eight featured builds in the main Board Room list are: ARM Control & Cellular Board, Four-Element Microstrip Antenna Array, Stereo Audio Amplifier Board, Five-Color Solder Mask Set, Industrial Control Board, Cellular IoT Node, Octagonal LED Evaluation Board and Rigid-Flex Interconnect Board. The other six cutouts supply the “More reference builds” suggestions inside each product dialog.
+- **All 14 cutouts are now in the main Board Room list** (expanded from 8). They also supply the “More reference builds” suggestions inside each product dialog.
 
 ## Factory photography
 
@@ -38,7 +38,35 @@ Notes:
 | `factory-line-wide.jpg` | Clean crop of the same line for wide banners | Same source, crop `(2250, 1120, 3648, 2432)` |
 | `factory-operator.jpg` | Operator in a clean assembly area; no visible branding | `05-公司-工厂-认证/图片/GKG与YS24贴片产线双人工位.jpg`, crop `(430, 0, 801, 565)` |
 
-No raw factory photographs are referenced by the site. Only these three reviewed crops in `assets/images/factory/` are used. The blur/grain treatment is applied in CSS.
+Three reviewed greyscale-treated crops above are on the homepage/factory page; CSS supplies the desaturation and grain. Four additional **colour** factory photographs were added in the page-expansion pass:
+
+| Site file (`assets/images/factory/`) | What it shows | Source image |
+| --- | --- | --- |
+| `factory-oven-glow.webp` | PCB panels in an amber-lit process machine | `07-更多工厂实拍/1_HOME(确认版)_轮播车间图_IMG_6544_-_万能看图王.webp` |
+| `factory-panel-line.webp` | Green panels crossing a wet process line | `07-更多工厂实拍/1_HOME(确认版)_轮播车间图_IMG_6672_-_万能看图王.webp` |
+| `factory-aging-test.webp` | Red-lit aging/burn-in racks with a technician | `07-更多工厂实拍/1_HOME_轮播车间图_PCBA主要生产流程_PCBA-Aging_Test.webp` |
+| `factory-array-stack.webp` | Tall stacks of finished green boards in racks | `07-更多工厂实拍/1_HOME_轮播车间图_PCBA主要生产流程_PCBA-Array.webp` |
+
+These are re-encoded WebP copies of the supplied photographs, not retouched composites. They were reviewed at full size for prominent company logos/nameplates; no source company logo is used. Raw factory originals remain only in the material pack, not in the deployed site.
+
+## Colour board photographs (added in the expansion pass)
+
+These ten large colour photographs live under `assets/images/colour/`. The first seven form the “Colour Index” gallery on the homepage; the last three appear in the Finish library on `capabilities.html`. They were processed by `scripts/process-colour-images.py` (Pillow, WebP quality 88) from the `06-更多产品实拍` folder of the original pack.
+
+| Site file (`assets/images/colour/`) | Where it appears | Source image inside the material pack |
+| --- | --- | --- |
+| `red-solder-mask.webp` | Homepage · Colour Index C/01 | `06-更多产品实拍/网站参考_PCB_DSC02494.webp` |
+| `blue-solder-mask.webp` | Homepage · Colour Index C/02 | `06-更多产品实拍/网站参考_PCB_DSC02500.webp` |
+| `gold-on-green-array.webp` | Homepage · Colour Index C/03 | `06-更多产品实拍/定制客户提供资料模板_(3)_定制客户提供资料模板_3.主推产品_IMG_0660.webp` |
+| `amber-flex.webp` | Homepage · Colour Index C/04 | `06-更多产品实拍/新版网页_原图_DSC00215.webp` |
+| `multi-mask-stack.webp` | Homepage · Colour Index C/05 | `06-更多产品实拍/新版网页_原图_DSC00231.webp` |
+| `white-solder-mask.webp` | Homepage · Colour Index C/06 | `06-更多产品实拍/网站参考_PCB_DSC02490.webp` |
+| `black-gold-panel.webp` | Homepage · Colour Index C/07 | `06-更多产品实拍/网站参考_PCB_DSC02488.webp` |
+| `gold-rf-pads.webp` | Capabilities · Finish library 01 | `06-更多产品实拍/新版网页_原图_DSC00203.webp` |
+| `green-mask-panel.webp` | Capabilities · Finish library 02 | `06-更多产品实拍/网站参考_PCB_DSC02479.webp` |
+| `high-density-gold.webp` | Capabilities · Finish library 03 | `06-更多产品实拍/定制客户提供资料模板_(3)_定制客户提供资料模板_3.主推产品_IMG_0658.webp` |
+
+Alt text and visible captions describe what is shown (red/blue/white/black solder mask, amber flex, gold-coloured pads) rather than claiming a specific production finish from a photograph. The site notes that colours/finishes are visual examples and that the fabrication drawing controls.
 
 ## Deliberately excluded from the new site
 
@@ -64,9 +92,9 @@ The final page loads only these three families. The font files for the archived 
 ## Other assets
 
 - `assets/favicon.svg` — a new neutral geometric “N” mark created for this build. It is not derived from any source logo.
-- `docs/screenshots/` — screenshots of the final Night Fab homepage at desktop and mobile sizes, plus its product dialog. They show the site itself, not source artwork.
+- `docs/screenshots/` — screenshots of the final Night Fab homepage at desktop and mobile sizes, its product dialog, plus `home-colour.png` showing the Colour Index gallery. They show the site itself, not source artwork.
 - `styles/base.css`, `styles/night-fab.css` — all active CSS is hand-written for this project. No CSS framework is loaded. The archived CSS for Directions A/C lives only under `archive/three-directions/styles/`.
-- `scripts/app.js` — vanilla JavaScript for the final Night Fab page: inline SVG icon sprite, reveal/counter effects, accessible capability tabs, Board Room switcher, shared product dialog, mobile navigation and the demonstrative RFQ form. No third-party runtime libraries. The file also retains the code paths for the archived directions so the local archive keeps working.
+- `scripts/app.js` — vanilla JavaScript for the final Night Fab page: inline SVG icon sprite, reveal/counter effects, accessible capability tabs, 14-item Board Room switcher, shared product dialog, Colour Index lightbox dialog, mobile navigation and the demonstrative RFQ form. No third-party runtime libraries. The file also retains the code paths for the archived directions so the local archive keeps working.
 
 ## Brand note
 

@@ -234,6 +234,6 @@ window.NORTHTRACE = {
     }
   ],
   styleAProducts: ['industrial-controller', 'antenna-array', 'audio-amplifier', 'five-mask-set', 'arm-cellular-board', 'rigid-flex-board', 'cellular-iot-node', 'multilayer-stack', 'motor-driver'],
-  styleBProducts: ['arm-cellular-board', 'antenna-array', 'audio-amplifier', 'five-mask-set', 'industrial-controller', 'cellular-iot-node', 'octagonal-led-board', 'rigid-flex-board'],
+  styleBProducts: ['arm-cellular-board', 'antenna-array', 'audio-amplifier', 'five-mask-set', 'industrial-controller', 'cellular-iot-node', 'octagonal-led-board', 'rigid-flex-board', 'motor-driver', 'rs485-interface', 'gps-telemetry', 'optical-dac-board', 'flex-interconnect', 'multilayer-stack'],
   styleCProducts: ['industrial-controller', 'rs485-interface', 'cellular-iot-node', 'antenna-array', 'audio-amplifier', 'octagonal-led-board', 'five-mask-set', 'flex-interconnect', 'rigid-flex-board']
 };

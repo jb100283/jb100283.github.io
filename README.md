@@ -8,6 +8,8 @@
 
 **导航栏的五个栏目现在各自是独立页面**：Capabilities、Builds、Industries、Quality、Factory。桌面导航、移动导航和页脚 Explore 链接都指向各自的 HTML 页面；每个页面有独立 URL、标题、面包屑、当前导航高亮和表单，首页保留完整概览。
 
+**本轮扩充：**首页新增 **Colour Index**——7 张资料包彩图作为大图，点击可开灯箱并切换；五个栏目页各自增加新的内容区块（Finish library、Reading a build file、Environment-fit matrix、The record、The floor in colour + Line card），Board Room 从 8 个扩展到全部 14 个产品素材。
+
 Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做成一块“通电的板”：32 层、12 oz、80,000 CPH 这些数字成为画面的主角，再用克制的等宽字体标签和线框把工业感收住。其余两套方案与对比入口已完整归档到本地 `archive/three-directions/`，不会出现在公开网站上。
 
 > 品牌说明：来源 LOGO 已全部去除，站点统一使用为本次演示新造的中性文字商标 **NORTHTRACE**（无图形标）。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
@@ -18,12 +20,12 @@ Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做�
 
 | 导航 | 页面文件 | 地址 | 页面主体 |
 | --- | --- | --- | --- |
-| Home | `index.html` | https://jb100283.github.io/ | 完整品牌首页：Hero、数据、能力概览、作品、行业、质量、工厂、询价 |
-| Capabilities | `capabilities.html` | https://jb100283.github.io/capabilities.html | 四项能力 Tab + 每项 6 格规格 |
-| Builds | `builds.html` | https://jb100283.github.io/builds.html | The Board Room 8 个精选作品切换器 + 产品弹窗 + 询价 |
-| Industries | `industries.html` | https://jb100283.github.io/industries.html | 6 个行业应用卡片 |
-| Quality | `quality.html` | https://jb100283.github.io/quality.html | 质量主张、100% SPI/AOI/3× 检验、6 道质量关卡、工厂照片 |
-| Factory | `factory.html` | https://jb100283.github.io/factory.html | 45,000 m² 园区、工厂数据、发展历程与 5 步制造流程 |
+| Home | `index.html` | https://jb100283.github.io/ | 完整品牌首页：Hero、数据、**7 张彩图大图图库（可开灯箱）**、能力概览、14 个作品、行业、质量、工厂、询价 |
+| Capabilities | `capabilities.html` | https://jb100283.github.io/capabilities.html | 四项能力 Tab + 每项 6 格规格 + **Finish library 三张彩色板图** |
+| Builds | `builds.html` | https://jb100283.github.io/builds.html | The Board Room **14 个作品**切换器 + 产品弹窗 + **Reading a build file 三步指南** + 询价 |
+| Industries | `industries.html` | https://jb100283.github.io/industries.html | 6 个行业应用卡片 + **Environment-fit 六行矩阵**（板子面对什么 / 工艺如何回应） |
+| Quality | `quality.html` | https://jb100283.github.io/quality.html | 质量主张、100% SPI/AOI/3× 检验、6 道质量关卡、工厂照片 + **The record 四张证据卡片** |
+| Factory | `factory.html` | https://jb100283.github.io/factory.html | 45,000 m² 园区、工厂数据、发展历程、5 步流程 + **四张彩色车间大图 + Line card** |
 
 每个栏目页都复用了同一套 topbar、固定页头、面包屑（Home / 当前页）、询价区与页脚；当前栏目在桌面导航、移动菜单和页脚中均有 `aria-current="page"` 与酸绿色高亮。`builds.html` 的产品弹窗预填会滚动到该页面自己的询价表单，不离开当前页面。
 
@@ -34,8 +36,9 @@ Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做�
 | 顶栏 | Fuyong, Shenzhen · 22.67°N / 113.82°E · ISO 9001:2015 / IATF 16949 |
 | 首屏 | “Power at the board.” 超大标题、酸绿色光晕、ARM 控制板抠图、标注、扫描线、信息跑马灯 |
 | 数据条 | 32 层 / 80,000 CPH / 800 万点/日 / 99.2% 准时交付，进入视口时数字滚动 |
+| Colour Index | **新增**：7 张来自资料包的彩色电路板实拍大图；红、蓝、金绿、琥珀软板、多彩叠板、白阻焊、黑金七种视觉；点击开大图灯箱，可上一张/下一张或方向键切换 |
 | Capabilities | 四项能力 Tab：Fabrication、SMT & Assembly、Materials、Inspection；每项 6 格规格，支持方向键、Home/End |
-| The Board Room | 8 个精选作品切换器：左列编号索引，右侧大图 + 简介 + 标签；支持上下方向键，可打开完整项目弹窗 |
+| The Board Room | **14 个作品**切换器：左列编号索引，右侧大图 + 简介 + 标签；支持上下方向键，可打开完整项目弹窗 |
 | Industries | 6 个行业应用卡片，悬停高亮 |
 | Quality | 100% SPI、100% AOI、3× 独立检验、6 道质量关卡、工厂局部照片 |
 | The Floor | 45,000 m² 园区宽幅工厂图、4 项工厂数据、发展历程、5 步制造流程 |
@@ -45,6 +48,7 @@ Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做�
 ### 交互与无障碍
 
 - **共享产品弹窗**：点击任意作品或 Board Room 的 “Open the build file” → 显示规格与应用 → More reference builds 可原地切换（来自完整 14 张产品素材库）→ “Discuss a build like this” 预填当前页面的询价表单并滚动到报价区。
+- **Colour Index 灯箱**：首页 7 张大图可点击打开原生 `<dialog>`；支持上一张/下一张按钮、`ArrowLeft` / `ArrowRight`、Esc 关闭、背景点击关闭；关闭后焦点回到触发它的图片按钮。
 - **表单**：必填校验、邮箱格式校验、聚焦第一个错误字段；成功面板带姓名、可重置；仅浏览器内演示，不发请求。
 - **跨页面导航**：点击导航项进入对应独立 URL 并高亮当前栏目；页脚 Explore 与品牌文字链回首页；移动菜单列出五个页面链接，点击后完成页面跳转。
 - **移动端**：导航开合、链接/按钮点击后自动关闭、Esc 关闭并归还焦点；六个页面在 390 / 375 / 320 px 均无横向溢出。
@@ -67,12 +71,12 @@ npm test                  # 交互测试 + axe 无障碍审计
 
 `npm start` 不需要运行时 npm 依赖，只需要 Node 内置模块；默认只绑定 `127.0.0.1:4173`，可设置 `HOST` / `PORT`。测试默认访问本地 `http://127.0.0.1:4173/`，可设置 `SITE_URL`（例如 `https://jb100283.github.io/`）对线上复测，或用 `BROWSER_PATH` 指定浏览器路径。
 
-当前测试结果（本地与 GitHub Pages 线上地址均已通过）：
+当前本地测试结果：
 
-- **交互 / 响应式 / reduced-motion：15 / 15 通过，0 运行时错误**。覆盖首页结构、能力 Tab、Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、五个导航目标页的独立标题/面包屑/当前项/内容、点击导航跳转、Builds 页弹窗与 RFQ、移动端初始不跳滚动、移动菜单跨页跳转、六页 × 390/375/320 无横向溢出、reduced-motion。
-- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：15 个审计状态，0 违规**。状态：六个页面 × 桌面/移动共 12 个初始状态，加首页桌面/移动产品弹窗和首页移动导航 3 个状态。栏目页使用 `sr-only` 的 h1 + 章节 h2，保持正确的标题层级。
+- **交互 / 响应式 / reduced-motion：16 / 16 通过，0 运行时错误**。覆盖首页结构、**Colour Index 七图灯箱（点击、下一张/上一张、方向键、Esc、焦点归还）**、能力 Tab、14 项 Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、五个导航目标页的独立标题/面包屑/当前项/新增内容、点击导航跳转、Builds 页弹窗与 RFQ、移动端初始不跳滚动、移动菜单跨页跳转、六页 × 390/375/320 无横向溢出、reduced-motion。
+- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：17 个审计状态，0 违规**。状态：六个页面 × 桌面/移动共 12 个初始状态，首页桌面/移动产品弹窗 + 彩色灯箱共 4 个状态，加首页移动导航 1 个状态。栏目页使用 `sr-only` 的 h1 + 章节 h2，保持正确的标题层级。
 - 桌面 1440×1000 与移动 390×844 已截图目检；图片加载失败为 0。
-- GitHub Pages 已启用并强制 HTTPS；线上六个页面全部返回 HTTP 200，复测交互 15/15、axe 15 个状态 0 违规。
+- GitHub Pages 已启用并强制 HTTPS；本轮扩充后的线上复测在部署后进行。
 
 > 以上是自动化与人工检查结论；正式上线前仍应由站点所有者核实文案数字、表单接收端、隐私说明与品牌使用。
 
@@ -95,17 +99,19 @@ D:\网站
 │  └─ night-fab.css           最终主题样式
 ├─ scripts/
 │  ├─ app.js                  Tab、Board Room、弹窗、表单、移动导航、sprite、计数/显现
-│  └─ process-images.py       14 张抠图 + 3 张工厂裁切图生成脚本（Pillow + numpy）
+│  ├─ process-images.py       14 张抠图 + 3 张工厂裁切图生成脚本（Pillow + numpy）
+│  └─ process-colour-images.py 彩图图库 + 4 张彩色车间图的来源、重编码脚本（Pillow）
 ├─ assets/
 │  ├─ favicon.svg             新绘中性几何 “N” 图标
 │  ├─ fonts/                  Bebas Neue / Space Grotesk / IBM Plex Mono 为现行使用；
 │  │                          其余归档主题字体与全部 OFL 许可文本一并保留
 │  └─ images/
-│     ├─ products/            14 张透明底 WebP 产品图（首屏/索引 8 张 + 弹窗关联 6 张）
-│     └─ factory/             3 张已去除可见标识的工厂裁切图
+│     ├─ products/            14 张透明底 WebP 产品图（全部进入 Board Room + 弹窗关联）
+│     ├─ colour/              10 张彩色电路板大图（首页 7 张 + Finish library 3 张）
+│     └─ factory/             3 张已去除可见标识的旧裁切图 + 4 张新增彩色车间图
 ├─ docs/
 │  ├─ asset-map.md            图片来源、裁切坐标、排除项
-│  └─ screenshots/            home-desktop.png · home-mobile.png · home-dialog.png
+│  └─ screenshots/            home-desktop.png · home-mobile.png · home-dialog.png · home-colour.png
 ├─ tests/
 │  ├─ interactions.mjs        Playwright 交互、响应式与动效降级测试
 │  └─ accessibility.mjs       axe-core 审计

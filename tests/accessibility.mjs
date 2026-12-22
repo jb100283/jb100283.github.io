@@ -25,6 +25,20 @@ const browser = await chromium.launch({ executablePath, headless: true, args: ['
 const violations = [];
 let auditCount = 0;
 
+async function gotoWithRetry(page, url) {
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await page.goto(url, { waitUntil: 'domcontentloaded' });
+    } catch (error) {
+      lastError = error;
+      if (!/ERR_CONNECTION|ERR_TIMED_OUT|Timeout .* exceeded|ERR_NAME_NOT_RESOLVED/i.test(error.message)) throw error;
+      await page.waitForTimeout(1500 * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
+
 async function audit(page, label) {
   await page.evaluate(axeSource);
   const result = await page.evaluate(async () => {
@@ -45,7 +59,7 @@ for (const view of [{ key: 'desktop', width: 1440, height: 1000, mobile: false }
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, locale: 'en-US', isMobile: view.mobile, hasTouch: view.mobile });
   const page = await context.newPage();
   for (const file of sitePages) {
-    const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+    const response = await gotoWithRetry(page, BASE + file);
     if (!response || response.status() !== 200) throw new Error(`Expected HTTP 200 for ${file}`);
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });

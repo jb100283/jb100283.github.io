@@ -1,6 +1,6 @@
 # Asset map · what is on the site and where it came from
 
-This map covers only files that are actually referenced by the three English pages. Everything was derived from the supplied pack; the original ZIP is untouched.
+This map covers the assets of the final **Night Fab** website (the chosen Direction B). Everything was derived from the supplied pack; the original ZIP is untouched.
 
 ## Product cutouts
 
@@ -28,6 +28,7 @@ Notes:
 - English product names and descriptions are editorially written labels for the visual references; they describe the visible board type. They are not manufacturer part numbers or performance guarantees. The small print in each product dialog says so explicitly.
 - Tiny component markings and connector silkscreen on the photographed boards are incidental physical details, not company branding, certification graphics or logo files.
 - The “photo library” products are presented as **reference builds**, not as named customer case studies.
+- The eight featured builds in the main Board Room list are: ARM Control & Cellular Board, Four-Element Microstrip Antenna Array, Stereo Audio Amplifier Board, Five-Color Solder Mask Set, Industrial Control Board, Cellular IoT Node, Octagonal LED Evaluation Board and Rigid-Flex Interconnect Board. The other six cutouts supply the “More reference builds” suggestions inside each product dialog.
 
 ## Factory photography
 
@@ -46,26 +47,27 @@ No raw factory photographs are referenced by the site. Only these three reviewed
 - Customer / partner portfolio photographs that visibly carried another company’s logo or product name (e.g. the Khadas, StarHub, Allwinner and INTERRA-branded images). They are not used anywhere in the active site.
 - Any source-authored Chinese copy. All visible copy on the new pages is written in English.
 
-The old Passport Bazaar site, including its own assets and tests, is preserved separately under `archive/passport-bazaar/` and is not referenced by the new pages.
+The old Passport Bazaar site, including its own assets and tests, is preserved separately under `archive/passport-bazaar/` and is not referenced by the final site. The pre-choice comparison version (portal, Direction A and Direction C, their styles and old tests) is preserved locally under `archive/three-directions/`; neither archive folder is deployed to GitHub Pages.
 
 ## Typography
 
 All typefaces are self-hosted WOFF2 files with their license texts under `assets/fonts/licenses/`.
 
-| Direction | Display | Body | Labels / data |
-| --- | --- | --- | --- |
-| A · Precision Journal | Newsreader (roman + italic) | Manrope | IBM Plex Mono |
-| B · Night Fab | Bebas Neue | Space Grotesk | IBM Plex Mono |
-| C · Blueprint | Syne | DM Sans | IBM Plex Mono |
-| Portal | Newsreader | DM Sans | IBM Plex Mono |
+| Role | Typeface | Files in `assets/fonts/` |
+| --- | --- | --- |
+| Display | Bebas Neue | `bebas-neue-*.woff2` |
+| Body | Space Grotesk | `space-grotesk-*.woff2` |
+| Labels / data | IBM Plex Mono | `ibm-plex-mono-*.woff2` |
+
+The final page loads only these three families. The font files for the archived directions (Newsreader, Manrope, Syne, DM Sans) are still shipped under `assets/fonts/` with their licenses so the local archive can be restored without re-downloading anything.
 
 ## Other assets
 
 - `assets/favicon.svg` — a new neutral geometric “N” mark created for this build. It is not derived from any source logo.
-- `docs/screenshots/` — screenshots captured from the finished pages for the comparison portal and documentation. They show the site itself, not source artwork.
-- `styles/base.css`, `styles/editorial.css`, `styles/night-fab.css`, `styles/blueprint.css`, `styles/portal.css` — all CSS is hand-written for this project. No CSS framework is loaded.
-- `scripts/app.js` — shared vanilla JavaScript: inline SVG icon sprite, reveal/counter effects, accessible tabs, capability accordion helpers, Board Room switcher, build filter/search, shared product dialog, mobile navigation and the demonstrative RFQ form. No third-party runtime libraries.
+- `docs/screenshots/` — screenshots of the final Night Fab homepage at desktop and mobile sizes, plus its product dialog. They show the site itself, not source artwork.
+- `styles/base.css`, `styles/night-fab.css` — all active CSS is hand-written for this project. No CSS framework is loaded. The archived CSS for Directions A/C lives only under `archive/three-directions/styles/`.
+- `scripts/app.js` — vanilla JavaScript for the final Night Fab page: inline SVG icon sprite, reveal/counter effects, accessible capability tabs, Board Room switcher, shared product dialog, mobile navigation and the demonstrative RFQ form. No third-party runtime libraries. The file also retains the code paths for the archived directions so the local archive keeps working.
 
 ## Brand note
 
-The supplied copy is about a real manufacturing operation in Fuyong, Shenzhen. Because the source’s brand identity had to be removed, the pages use **NORTHTRACE** as an invented, neutral presentation brand with a plain text wordmark, and `hello@northtrace.example` as a placeholder email. The `.example` address and concept RFQ form are placeholders: the form validates and confirms in the browser but does **not** transmit data. Replace the brand, email and form endpoint with verified details before any real publication. The figures and capability statements are retained from the supplied copy; they should be re-checked by the business before launch.
+The supplied copy is about a real manufacturing operation in Fuyong, Shenzhen. Because the source’s brand identity had to be removed, the final site uses **NORTHTRACE** as an invented, neutral presentation brand with a plain text wordmark, and `hello@northtrace.example` as a placeholder email. The `.example` address and concept RFQ form are placeholders: the form validates and confirms in the browser but does **not** transmit data. Replace the brand, email and form endpoint with verified details before any real publication. The figures and capability statements are retained from the supplied copy; they should be re-checked by the business before launch.

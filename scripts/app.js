@@ -352,7 +352,7 @@
       const tabs = $$('[role="tab"]', root);
       const panels = $$('[role="tabpanel"]', root);
       if (!tabs.length) return;
-      const activate = (tab, moveFocus = false) => {
+      const activate = (tab, moveFocus = false, scrollTabIntoList = moveFocus) => {
         tabs.forEach((candidate) => {
           const selected = candidate === tab;
           candidate.setAttribute('aria-selected', String(selected));
@@ -362,12 +362,12 @@
         });
         if (moveFocus) tab.focus();
         const tablist = tab.parentElement;
-        if (tablist && tablist.scrollWidth > tablist.clientWidth + 2) {
+        if (scrollTabIntoList && tablist && tablist.scrollWidth > tablist.clientWidth + 2) {
           tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
       };
       tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => activate(tab));
+        tab.addEventListener('click', () => activate(tab, false, true));
         tab.addEventListener('keydown', (event) => {
           let nextIndex = null;
           if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % tabs.length;

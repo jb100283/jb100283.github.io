@@ -1,3 +1,4 @@
+/* Final site — interaction, responsive and reduced-motion tests for the Night Fab homepage. */
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,12 +27,12 @@ async function step(name, fn) {
   try { await fn(); results.push({ group, name, ok: true }); console.log(`PASS [${group}] ${name}`); }
   catch (e) { results.push({ group, name, ok: false, error: e.message }); console.log(`FAIL [${group}] ${name}\n  ${e.message}`); throw e; }
 }
-async function open(file, options = {}) {
+async function open(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', ...options });
   const page = await context.newPage();
-  page.on('pageerror', (e) => runtimeErrors.push(`${file}: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') runtimeErrors.push(`${file}: ${m.text()}`); });
-  await page.goto(BASE + file, { waitUntil: 'networkidle' });
+  page.on('pageerror', (e) => runtimeErrors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') runtimeErrors.push(`console: ${m.text()}`); });
+  await page.goto(BASE + 'index.html', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
   await page.waitForTimeout(120);
@@ -72,14 +73,13 @@ async function fillAndSubmitRfq(page, expectService = 'Turnkey PCBA') {
   assert.equal(await form.locator('[name="name"]').inputValue(), '');
 }
 
-async function modalAndPrefill(page, openTrigger, expectTitleFn) {
+async function modalAndPrefill(page) {
   const dialog = page.locator('#projectDialog');
-  await openTrigger.click();
+  await page.locator('#boardStage [data-product]').click();
   await page.waitForTimeout(220);
   assert.equal(await dialog.evaluate((d) => d.open), true);
   const title = await page.locator('#projectDialogTitle').innerText();
   assert.ok(title.length > 3);
-  const productName = title;
   // Related build swaps the modal's content in place.
   const related = dialog.locator('.pm__related button').first();
   const relatedName = await related.locator('strong').innerText();
@@ -98,56 +98,21 @@ async function modalAndPrefill(page, openTrigger, expectTitleFn) {
 }
 
 try {
-  /* ── A. Precision Journal ─────────────────────────────────── */
-  group = 'editorial';
+  group = 'home';
   {
-    const { context, page } = await open('editorial.html');
-    await step('renders 9 builds, 6 industries, 6 quality gates and 5 process steps', async () => {
-      assert.equal(await page.locator('#buildGrid .build-card').count(), 9);
-      assert.equal(await page.locator('#industryGridA .industry').count(), 6);
-      assert.equal(await page.locator('#qualityGatesA .q-gate').count(), 6);
-      assert.equal(await page.locator('#processRailA .process-step').count(), 5);
-      assert.equal(await page.locator('details.cap-row').count(), 4);
+    const { context, page } = await open();
+    await step('chosen Night Fab page is the root, with edition chooser removed', async () => {
+      assert.match(await page.title(), /PCB fabrication & assembly/);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+      assert.equal(await page.locator('body').getAttribute('data-theme'), 'night');
+      assert.equal(await page.locator('.nf-topline a').count(), 0);
+      assert.equal(await page.locator('a[href$="editorial.html"], a[href$="blueprint.html"], a[href$="night-fab.html"]').count(), 0);
+      const bodyText = await page.locator('body').innerText();
+      assert.doesNotMatch(bodyText, /Edition B|Night Fab|All directions|Compare all directions/i);
+      assert.match(await page.locator('.nf-topline').innerText(), /Fuyong, Shenzhen/i);
+      assert.match(await page.locator('.nf-footer').innerText(), /Contact/i);
+      assert.doesNotMatch(await page.locator('.nf-footer').innerText(), /Precision Journal|Blueprint|Editions/i);
     });
-    await step('capability accordion opens and closes', async () => {
-      const fab = page.locator('#cap-fabrication');
-      const asm = page.locator('#cap-assembly');
-      assert.equal(await fab.evaluate((d) => d.open), true);
-      await asm.locator('summary').click();
-      assert.equal(await asm.evaluate((d) => d.open), true);
-      assert.match(await asm.locator('.spec-list').innerText(), /80k CPH/);
-      await fab.locator('summary').click();
-      assert.equal(await fab.evaluate((d) => d.open), false);
-      await fab.locator('summary').click();
-    });
-    await step('project dialog, related build swap and RFQ handoff', async () => {
-      await modalAndPrefill(page, page.locator('#buildGrid .build-card__open').first());
-    });
-    await step('RFQ inline validation, success state and reset', async () => {
-      await fillAndSubmitRfq(page);
-    });
-    await step('Escape and backdrop close the dialog and unlock scroll', async () => {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.locator('#buildGrid .build-card__open').first().click();
-      await page.waitForTimeout(200);
-      assert.equal(await page.locator('body').evaluate((b) => b.classList.contains('modal-open')), true);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(150);
-      assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), false);
-      assert.equal(await page.locator('body').evaluate((b) => b.classList.contains('modal-open')), false);
-      await page.locator('#buildGrid .build-card__open').first().click();
-      await page.waitForTimeout(200);
-      await page.mouse.click(4, 4);
-      await page.waitForTimeout(150);
-      assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), false);
-    });
-    await context.close();
-  }
-
-  /* ── B. Night Fab ─────────────────────────────────────────── */
-  group = 'night-fab';
-  {
-    const { context, page } = await open('night-fab.html');
     await step('renders 8 room items, 8 industries, 6 gates and 5 flow steps', async () => {
       assert.equal(await page.locator('#boardList .room__item').count(), 8);
       assert.equal(await page.locator('#industryGridB .b-industry').count(), 6);
@@ -191,85 +156,33 @@ try {
     });
     await step('project dialog handoff prefills the RFQ', async () => {
       await page.evaluate(() => window.scrollTo(0, 0));
-      await modalAndPrefill(page, page.locator('#boardStage [data-product]'), null);
+      await modalAndPrefill(page);
     });
     await step('RFQ validation and success path', async () => {
       await fillAndSubmitRfq(page);
     });
-    await context.close();
-  }
-
-  /* ── C. Blueprint ─────────────────────────────────────────── */
-  group = 'blueprint';
-  {
-    const { context, page } = await open('blueprint.html');
-    await step('renders 9 builds, 6 industries, 5 process steps and 6 gates', async () => {
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 9);
-      assert.equal(await page.locator('#industryGridC .c-industry').count(), 6);
-      assert.equal(await page.locator('#processGridC .c-step').count(), 5);
-      assert.equal(await page.locator('#qualityGatesC .c-gate').count(), 6);
-    });
-    await step('capability tabs switch by click and arrow keys', async () => {
-      assert.equal(await page.locator('#c-panel-fab').isVisible(), true);
-      await page.locator('#c-tab-asm').click();
-      assert.equal(await page.locator('#c-panel-asm').isVisible(), true);
-      assert.equal(await page.locator('#c-panel-fab').isVisible(), false);
-      await page.locator('#c-tab-asm').focus();
-      await page.keyboard.press('ArrowRight');
-      assert.equal(await page.locator('#c-panel-mat').isVisible(), true);
-      assert.equal(await page.locator('#c-tab-mat').getAttribute('aria-selected'), 'true');
-      await page.keyboard.press('End');
-      assert.equal(await page.locator('#c-panel-ins').isVisible(), true);
-      await page.locator('#c-tab-fab').click();
-    });
-    await step('build filters, search, empty state and resets combine correctly', async () => {
-      assert.equal(await page.locator('#cCount').textContent(), 'Showing 9 of 9 builds');
-      await page.locator('[data-c-cat="fabrication"]').click();
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 3);
-      assert.equal(await page.locator('#cCount').textContent(), 'Showing 3 of 9 builds');
-      await page.locator('#cSearch').fill('audio');
-      await page.waitForTimeout(170);
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 0);
-      assert.equal(await page.locator('#cEmpty').isVisible(), true);
-      assert.equal(await page.locator('#cCount').textContent(), 'Showing 0 of 9 builds');
-      await page.locator('#cEmptyReset').click();
-      await page.waitForTimeout(130);
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 9);
-      await page.locator('[data-c-cat="telecom"]').click();
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 2);
-      await page.locator('#cSearch').fill('microstrip');
-      await page.waitForTimeout(170);
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 1);
-      assert.match(await page.locator('#cBuildGrid .build-card__title').innerText(), /Antenna Array/);
-      await page.locator('#cSearchClear').click();
-      await page.waitForTimeout(170);
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 2);
-      await page.locator('[data-c-cat="all"]').click();
-      assert.equal(await page.locator('#cBuildGrid .build-card').count(), 9);
-    });
-    await step('project dialog handoff prefills the RFQ', async () => {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await modalAndPrefill(page, page.locator('#cBuildGrid .build-card__open').first(), null);
-    });
-    await step('RFQ validation and success path', async () => {
-      await fillAndSubmitRfq(page);
-    });
-    await step('project dialog opens from a card and closes by close button', async () => {
-      await page.locator('#cBuildGrid .build-card__open').nth(1).click();
+    await step('Escape closes the dialog and returns focus to its trigger', async () => {
+      const trigger = page.locator('#boardStage [data-product]');
+      await trigger.click();
       await page.waitForTimeout(220);
-      assert.equal(await page.locator('#projectDialogTitle').innerText(), 'RS-485 Interface Board');
-      await page.locator('#projectDialog [data-close-dialog]').first().click();
-      await page.waitForTimeout(120);
+      assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), true);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
       assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), false);
+      assert.equal(await trigger.evaluate((el) => document.activeElement === el), true);
     });
     await context.close();
   }
 
-  /* ── Mobile nav & responsive overflow ─────────────────────── */
   group = 'mobile';
-  for (const [name, file] of [['editorial', 'editorial.html'], ['night-fab', 'night-fab.html'], ['blueprint', 'blueprint.html']]) {
-    const { context, page } = await open(file, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    await step(`${name}: mobile nav opens, closes on link and Escape`, async () => {
+  {
+    const { context, page } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await step('page opens at the top on mobile (tab initialisation does not jump-scroll)', async () => {
+      await page.waitForTimeout(600);
+      assert.equal(await page.evaluate(() => scrollY), 0);
+      assert.equal(await page.locator('#cap-tab-fab').getAttribute('aria-selected'), 'true');
+    });
+    await step('mobile nav opens, closes on link and Escape', async () => {
       const toggle = page.locator('[data-nav-toggle]');
       assert.equal(await toggle.isVisible(), true);
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -289,53 +202,29 @@ try {
       assert.equal(await menu.isVisible(), false);
       assert.equal(await toggle.evaluate((el) => document.activeElement === el), true);
     });
-    await step(`${name}: no horizontal overflow at 390 / 375 / 320`, async () => {
+    await step('no horizontal overflow at 390 / 375 / 320', async () => {
       for (const width of [390, 375, 320]) {
         await page.setViewportSize({ width, height: 844 });
         await page.waitForTimeout(150);
         const m = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-        assert.equal(m.scroll, m.client, `${name} at ${width}: ${JSON.stringify(m)}`);
+        assert.equal(m.scroll, m.client, `width ${width}: ${JSON.stringify(m)}`);
       }
     });
     await context.close();
   }
 
-  /* ── Direction selector portal ────────────────────────────── */
-  group = 'portal';
-  {
-    const { context, page } = await open('index.html');
-    await step('portal shows three direction cards with loaded previews and working links', async () => {
-      assert.equal(await page.locator('.dir-card').count(), 3);
-      const hrefs = await page.locator('.dir-card').evaluateAll((cards) => cards.map((a) => a.getAttribute('href')));
-      assert.deepEqual(hrefs, ['editorial.html', 'night-fab.html', 'blueprint.html']);
-      const broken = await page.evaluate(() => [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.getAttribute('src')));
-      assert.deepEqual(broken, []);
-      assert.equal(await page.locator('.compare-col').count(), 3);
-    });
-    await step('portal has no horizontal overflow at 390 / 375 / 320', async () => {
-      for (const width of [390, 375, 320]) {
-        await page.setViewportSize({ width, height: 844 });
-        await page.waitForTimeout(150);
-        const m = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-        assert.equal(m.scroll, m.client, `portal at ${width}: ${JSON.stringify(m)}`);
-      }
-    });
-    await context.close();
-  }
-
-  /* ── Reduced motion ───────────────────────────────────────── */
   group = 'reduced-motion';
-  for (const [name, file] of [['editorial', 'editorial.html'], ['night-fab', 'night-fab.html'], ['blueprint', 'blueprint.html']]) {
-    const { context, page } = await open(file, { reducedMotion: 'reduce' });
-    await step(`${name}: reveals and marquees resolve to static final state`, async () => {
+  {
+    const { context, page } = await open({ reducedMotion: 'reduce' });
+    await step('reveals and marquee resolve to static final state', async () => {
       const info = await page.evaluate(() => {
         const reveal = document.querySelector('.reveal');
         const s = getComputedStyle(reveal);
-        return { opacity: s.opacity, translate: s.translate, counter: document.querySelector('[data-count]')?.textContent, marquee: document.querySelector('.nf-marquee__track') ? getComputedStyle(document.querySelector('.nf-marquee__track')).animationName : null };
+        return { opacity: s.opacity, translate: s.translate, marquee: document.querySelector('.nf-marquee__track') ? getComputedStyle(document.querySelector('.nf-marquee__track')).animationName : null };
       });
       assert.equal(info.opacity, '1');
       assert.equal(info.translate, 'none');
-      if (info.marquee !== null) assert.equal(info.marquee, 'none');
+      assert.equal(info.marquee, 'none');
     });
     await context.close();
   }

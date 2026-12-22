@@ -1,8 +1,8 @@
 {
-  "name": "northtrace-three-directions",
+  "name": "northtrace-night-fab",
   "version": "1.0.0",
   "private": true,
-  "description": "NORTHTRACE — one PCB manufacturing story rebuilt as three complete English website directions.",
+  "description": "NORTHTRACE — Night Fab. Final English website for a precision PCB manufacturer.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20"

@@ -1,4 +1,4 @@
-/* WCAG + best-practice audit for the portal and every direction. Run against a live local site. */
+/* WCAG + best-practice audit for the final Night Fab homepage. */
 import { chromium } from 'playwright-core';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -22,12 +22,6 @@ if (!executablePath) {
 }
 console.log(`Browser: ${executablePath}`);
 const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
-const pages = {
-  portal: 'index.html',
-  editorial: 'editorial.html',
-  'night-fab': 'night-fab.html',
-  blueprint: 'blueprint.html'
-};
 const violations = [];
 let auditCount = 0;
 
@@ -46,32 +40,26 @@ async function audit(page, label) {
   for (const v of result) console.log(JSON.stringify({ label, ...v }));
 }
 
-for (const [name, file] of Object.entries(pages)) {
-  for (const view of [{ key: 'desktop', width: 1440, height: 1000, mobile: false }, { key: 'mobile', width: 390, height: 844, mobile: true }]) {
-    const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, locale: 'en-US', isMobile: view.mobile, hasTouch: view.mobile });
-    const page = await context.newPage();
-    await page.goto(BASE + file, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
-    if (name !== 'portal') {
-      await page.evaluate(() => { document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = Number(el.dataset.count).toLocaleString('en-US', { minimumFractionDigits: Number(el.dataset.decimals || 0), maximumFractionDigits: Number(el.dataset.decimals || 0) }); }); });
-    }
-    await page.waitForTimeout(200);
-    await audit(page, `${name}-${view.key}-initial`);
-    if (name !== 'portal') {
-      await page.evaluate(() => window.NORTHTRACE_UI.openProduct(window.NORTHTRACE.products[0].id));
-      await page.waitForTimeout(200);
-      await audit(page, `${name}-${view.key}-product-dialog`);
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(100);
-      if (view.mobile) {
-        await page.locator('[data-nav-toggle]').click();
-        await page.waitForTimeout(180);
-        await audit(page, `${name}-mobile-nav`);
-      }
-    }
-    await context.close();
+for (const view of [{ key: 'desktop', width: 1440, height: 1000, mobile: false }, { key: 'mobile', width: 390, height: 844, mobile: true }]) {
+  const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, locale: 'en-US', isMobile: view.mobile, hasTouch: view.mobile });
+  const page = await context.newPage();
+  await page.goto(BASE + 'index.html', { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
+  await page.evaluate(() => { document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = Number(el.dataset.count).toLocaleString('en-US', { minimumFractionDigits: Number(el.dataset.decimals || 0), maximumFractionDigits: Number(el.dataset.decimals || 0) }); }); });
+  await page.waitForTimeout(200);
+  await audit(page, `${view.key}-initial`);
+  await page.evaluate(() => window.NORTHTRACE_UI.openProduct(window.NORTHTRACE.products[0].id));
+  await page.waitForTimeout(200);
+  await audit(page, `${view.key}-product-dialog`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  if (view.mobile) {
+    await page.locator('[data-nav-toggle]').click();
+    await page.waitForTimeout(180);
+    await audit(page, 'mobile-nav');
   }
+  await context.close();
 }
 await browser.close();
 

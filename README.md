@@ -1,88 +1,64 @@
-# NORTHTRACE · 一个 PCB 制造故事，三种英文网站风格
+# NORTHTRACE · Night Fab
 
-根据 `深信大-素材包-20261222.zip` 中的文案与图片，重写并制作了三套**完整、可交互、响应式的英文网站方向**。三套版共用同一份事实与图片资产，但排版、字体、配色、节奏与核心交互完全不同；另有一个中性的对比入口页，方便并排挑选。
+**已上线：https://jb100283.github.io/**  
+源码仓库：https://github.com/jb100283/jb100283.github.io  
+本地预览（`npm start` 后）：http://127.0.0.1:4173/
 
-**已部署到 GitHub Pages：**
+在一个 PCB 制造故事的三种英文提案中，最终选定 **B · Night Fab**。现在根首页就是这套暗夜工业风页面；原来的 A/B/C 切换条、Edition B 标注、对比入口以及页脚的 Editions 栏已去掉，替换为地点/认证信息栏与 Contact 页脚，使它成为一套完整、可对外使用的官网首页，而不是设计提案展示页。
 
-- **在线入口 / 方向对比**：https://jb100283.github.io/
-- **A · Precision Journal（杂志编辑风）**：https://jb100283.github.io/editorial.html
-- **B · Night Fab（暗夜工业风）**：https://jb100283.github.io/night-fab.html
-- **C · Blueprint（明亮蓝图工程师风）**：https://jb100283.github.io/blueprint.html
-- **GitHub 源码仓库**：https://github.com/jb100283/jb100283.github.io
+Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做成一块“通电的板”：32 层、12 oz、80,000 CPH 这些数字成为画面的主角，再用克制的等宽字体标签和线框把工业感收住。其余两套方案与对比入口已完整归档到本地 `archive/three-directions/`，不会出现在公开网站上。
 
-本地预览（`npm start` 后）：`http://127.0.0.1:4173/`。公开仓库只包含站点运行文件、字体/图片资产、测试与文档；原始素材包、旧站归档 `archive/`、`_work/` 与 `node_modules/` 仅保留在本地，不随公开仓库发布。下文目录树是本地完整交付结构。
-
-> 品牌说明：因为必须去掉来源 LOGO，三套页面统一使用为本次演示新造的中性文字商标 **NORTHTRACE**，没有图形标志，也不是来源方的真实品牌。邮箱 `hello@northtrace.example` 和询价表单均为占位演示，表单不会发送数据。上线前请替换为经确认的品牌名、邮箱与表单接收端。
+> 品牌说明：来源 LOGO 已全部去除，站点统一使用为本次演示新造的中性文字商标 **NORTHTRACE**（无图形标）。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
 
 ---
 
-## 三种方向
+## 页面内容
 
-| | A · Precision Journal | B · Night Fab | C · Blueprint |
-| --- | --- | --- | --- |
-| 气质 | 暖调纸感、杂志叙事、克制优雅 | 暗夜黑底、酸性荧光绿、强对比、工业力量感 | 白底坐标纸、钴蓝、工程标注，理性精确 |
-| 字体 | Newsreader + Manrope + IBM Plex Mono | Bebas Neue + Space Grotesk + IBM Plex Mono | Syne + DM Sans + IBM Plex Mono |
-| 主色 | 象牙纸 `#F3EDE2` · 铁锈红 `#B83A1F` · 森林绿 `#153C34` | 墨黑 `#070C0A` · 酸性绿 `#C8F53F` · 铜橙 `#FF7B47` | 纸白 `#F7FAF8` · 钴蓝 `#0E47F2` · 信号黄 `#FFD43B` · PCB 绿 |
-| 版式 | 非对称编辑式网格、相框式产品摄影、衬线斜体章节标题 | 大字号海报式首屏、网格舞台、硬朗数据条与分区 | 线框、1px 规格表、蓝图网格与标注、方形按钮/偏移投影 |
-| 核心交互 | 能力手风琴章节（`details`）；作品档案弹窗 | 四项能力 Tab（支持方向键）；“Board Room” 作品切换器（支持方向键） | 能力 Tab；作品**分类筛选 + 实时搜索**、计数、空状态与重置 |
-| 适合 | 重视工艺、故事与品牌质感的高端定位 | 想显得更快、更大胆、更有攻击性的挑战者品牌 | 采购、硬件工程师、RFP 驱动的规格型受众 |
+| 区块 | 内容与特点 |
+| --- | --- |
+| 顶栏 | Fuyong, Shenzhen · 22.67°N / 113.82°E · ISO 9001:2015 / IATF 16949 |
+| 首屏 | “Power at the board.” 超大标题、酸绿色光晕、ARM 控制板抠图、标注、扫描线、信息跑马灯 |
+| 数据条 | 32 层 / 80,000 CPH / 800 万点/日 / 99.2% 准时交付，进入视口时数字滚动 |
+| Capabilities | 四项能力 Tab：Fabrication、SMT & Assembly、Materials、Inspection；每项 6 格规格，支持方向键、Home/End |
+| The Board Room | 8 个精选作品切换器：左列编号索引，右侧大图 + 简介 + 标签；支持上下方向键，可打开完整项目弹窗 |
+| Industries | 6 个行业应用卡片，悬停高亮 |
+| Quality | 100% SPI、100% AOI、3× 独立检验、6 道质量关卡、工厂局部照片 |
+| The Floor | 45,000 m² 园区宽幅工厂图、4 项工厂数据、发展历程、5 步制造流程 |
+| Quote | 询价表单：姓名、邮箱、公司、能力、项目简述；实时校验、错误提示、成功状态、重置 |
+| 页脚 | Explore / Contact / Credentials 三栏 + 品牌说明，Back to top |
 
-三套均包含：首屏、能力/规格、代表作品、行业应用、质量与测试、工厂与历程、询价表单、页脚。三套的导航、产品弹窗、移动菜单和无障碍焦点逻辑共用 `scripts/app.js`，但视觉与信息结构各自独立。
+### 交互与无障碍
 
-### 共用内容与数据
-
-`data.js` 是唯一的内容来源（`window.NORTHTRACE`）：
-
-- 4 大能力组 × 6 项规格：Fabrication、SMT & Assembly、Materials、Inspection；
-- 6 个行业：Industrial Control、Telecom & 5G、IoT & Wireless、Consumer Electronics、Automotive、Medical；
-- 5 步流程、6 道质量关卡、7 个发展里程碑、4 行工厂数据；
-- 14 个产品素材条目（三种方向分别选取 9 / 8 / 9 个作展示）；
-- 认证仅为纯文字标签（ISO 9001:2015、IATF 16949、ISO 14001:2015、UL 796、IPC Class 2/3、RoHS & REACH），没有任何证书图标或奖章图片。
-
-### 可交互部分
-
-- **产品弹窗**：点击任意作品卡片 → 打开项目说明 → 可切换“More reference builds” → 点“Discuss a build like this”自动关闭弹窗、滚动到表单并预填产品名与需求。
-- **询价表单**：姓名、工作邮箱、能力、需求的必填与格式校验，错误摘要与字段提示、成功面板、重置；仅在浏览器内演示，不发请求。
-- **移动导航**：打开/关闭、点击链接后关闭、Esc 关闭并归还焦点；在 390 / 375 / 320 px 宽度无横向溢出。
-- **能力切换**：B、C 的 Tab 支持鼠标、`ArrowLeft/Right/Home/End`；移动端选中的 Tab 会自动滚入视野。
-- **Blueprint 索引**：分类 + 搜索可组合；结果计数实时更新；无结果时显示空状态，可一键重置。
-- **动效降级**：`prefers-reduced-motion: reduce` 时滚动显现、计数器、跑马灯和悬停位移均静止为最终状态。
+- **共享产品弹窗**：点击任意作品或 Board Room 的 “Open the build file” → 显示规格与应用 → More reference builds 可原地切换（来自完整 14 张产品素材库）→ “Discuss a build like this” 预填询价表单并滚动到报价区。
+- **表单**：必填校验、邮箱格式校验、聚焦第一个错误字段；成功面板带姓名、可重置；仅浏览器内演示，不发请求。
+- **移动端**：导航开合、链接/按钮点击后自动关闭、Esc 关闭并归还焦点；390 / 375 / 320 px 均无横向溢出。
+- **Tab**：支持鼠标点击与 `ArrowLeft/Right/Up/Down`、`Home/End`；移动端选中的 Tab 自动滚入视野，初始化时不再触发页面自动滚动。
+- **动效降级**：`prefers-reduced-motion: reduce` 下显现动画、计数器、跑马灯与悬停位移静止为最终状态。
+- **无障碍**：语义地标、skip link、可见焦点、`aria-expanded` / `aria-selected` / `aria-pressed`、弹窗 `aria-modal` 与焦点回归；配对比度调深的次级文字与酸绿强调色。
 
 ---
 
-## 本地运行
+## 运行与测试
 
-要求：Node.js ≥ 20；如果运行自动化测试，需要本机安装 Microsoft Edge 或 Google Chrome。
+要求：Node.js ≥ 20；运行自动化测试还需要本机 Edge 或 Chrome。
 
 ```powershell
 cd D:\网站
-npm start
-# 打开 http://127.0.0.1:4173/
+npm start                 # http://127.0.0.1:4173/
+npm ci                    # 仅两个开发依赖：playwright-core、axe-core
+npm test                  # 交互测试 + axe 无障碍审计
 ```
 
-`npm start` 只需要 Node 内置模块，**没有运行时 npm 依赖**。静态服务器默认只绑定 `127.0.0.1:4173`；可设置环境变量 `HOST` / `PORT`。
+`npm start` 不需要运行时 npm 依赖，只需要 Node 内置模块；默认只绑定 `127.0.0.1:4173`，可设置 `HOST` / `PORT`。测试默认访问本地 `http://127.0.0.1:4173/`，可设置 `SITE_URL`（例如 `https://jb100283.github.io/`）对线上复测，或用 `BROWSER_PATH` 指定浏览器路径。
 
-也可以直接双击 `index.html` 预览，但为了字体加载、CSP 与跟真实站点一致，建议使用本地服务器。部署到任何静态托管时，把下列内容放到站点根目录即可：`index.html`、`editorial.html`、`night-fab.html`、`blueprint.html`、`data.js`、`styles/`、`scripts/app.js`、`assets/`、`docs/screenshots/`。**测试、`node_modules`、`_work` 不需要上线**。
+当前测试结果：
 
-### 自动化测试
+- **交互 / 响应式 / reduced-motion：11 / 11 通过，0 运行时错误**。覆盖首页结构（根页面、无版本切换残留）、能力 Tab、Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、移动端初始不跳滚动、移动导航、390/375/320 无横向溢出、reduced-motion。
+- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：5 个审计状态，0 违规**。状态：桌面首页、桌面产品弹窗、移动首页、移动产品弹窗、移动导航。
+- 桌面 1440×1000 与移动 390×844 已截图目检；图片加载失败为 0。
+- GitHub Pages 已启用并强制 HTTPS；线上会再跑一遍同样的 suite。
 
-```powershell
-npm ci                  # 仅安装测试用的两个开发依赖，并运行一次即可
-npm test                # 交互测试 + axe 无障碍审计
-npm run test:interactions
-npm run test:a11y
-```
-
-测试使用 `playwright-core` 驱动本机 Edge/Chrome，不会下载浏览器。默认先启动 `npm start`，测试访问 `http://127.0.0.1:4173/`。可用 `SITE_URL`、`BROWSER_PATH` 覆盖地址和浏览器路径。
-
-当前已通过（本地预览与 GitHub Pages 线上地址均已复测）：
-
-- **交互测试：27 / 27 通过，0 运行时错误**。覆盖三种方向的 Tab/手风琴/筛选搜索/弹窗与关联条目切换/表单校验与成功重置/移动导航，以及三套页面和对比入口在 390、375、320 px 下的横向溢出检查与 reduced-motion 检查。
-- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：17 个审计状态，0 违规**。状态包含对比入口（桌面/移动）、三套首页（桌面/移动）、各方向产品弹窗（桌面/移动）与移动菜单。
-- **线上部署验证**：GitHub Pages 构建状态 `built`，站点、三种方向及引用到的 39 个页面/资产 URL 均返回 HTTP 200；线上交互测试 27/27、axe 17 个状态 0 违规。
-- 桌面 1440×1000 与移动 390×844 已逐屏截图目检；三套主页首屏与弹窗截图位于 `docs/screenshots/`。
-
-> 以上是自动化结果与设计审查结论；正式上线前仍应由站点所有者复核文案事实、表单接收方式、隐私说明与品牌使用权。
+> 以上是自动化与人工检查结论；正式上线前仍应由站点所有者核实文案数字、表单接收端、隐私说明与品牌使用。
 
 ---
 
@@ -90,83 +66,62 @@ npm run test:a11y
 
 ```text
 D:\网站
-├─ index.html                 三种方向的对比入口（中性画廊，不属于 A/B/C 任何一套）
-├─ editorial.html             A · Precision Journal
-├─ night-fab.html             B · Night Fab
-├─ blueprint.html             C · Blueprint
-├─ data.js                    window.NORTHTRACE：全部共用文案、规格与 14 个作品
+├─ index.html                 最终首页（Night Fab，根路径）
+├─ data.js                    window.NORTHTRACE：共用文案、4 组能力 × 6 规格、6 行业、
+│                             6 质量关卡、5 步流程、7 里程碑、14 个产品素材条目
 ├─ styles/
-│  ├─ base.css                重置、设计变量、按钮、表单、弹窗、toast、动效降级
-│  ├─ editorial.css           A 主题
-│  ├─ night-fab.css           B 主题
-│  ├─ blueprint.css           C 主题
-│  └─ portal.css              对比入口样式
+│  ├─ base.css                重置、变量、按钮、表单、弹窗、reveal、reduced-motion
+│  └─ night-fab.css           最终主题样式
 ├─ scripts/
-│  ├─ app.js                  共享交互（Tab、手风琴、筛选、弹窗、表单、移动导航、SVG sprite）
-│  └─ process-images.py       从素材生成抠图的脚本（需要 Pillow + numpy；用法：python scripts/process-images.py <解压后的素材目录>）
+│  ├─ app.js                  Tab、Board Room、弹窗、表单、移动导航、sprite、计数/显现
+│  └─ process-images.py       14 张抠图 + 3 张工厂裁切图生成脚本（Pillow + numpy）
 ├─ assets/
-│  ├─ fonts/                  7 套自托管可变字体 + 7 份 OFL/许可文本
-│  ├─ images/products/        14 张透明底 WebP 产品图
-│  ├─ images/factory/         3 张去除可见标识后的工厂裁切图
-│  └─ favicon.svg             本次新绘的几何 “N” 站点图标
+│  ├─ favicon.svg             新绘中性几何 “N” 图标
+│  ├─ fonts/                  Bebas Neue / Space Grotesk / IBM Plex Mono 为现行使用；
+│  │                          其余归档主题字体与全部 OFL 许可文本一并保留
+│  └─ images/
+│     ├─ products/            14 张透明底 WebP 产品图（首屏/索引 8 张 + 弹窗关联 6 张）
+│     └─ factory/             3 张已去除可见标识的工厂裁切图
 ├─ docs/
-│  ├─ asset-map.md            每张图片对应素材原图、裁切范围与排除项说明
-│  └─ screenshots/            成品主页（桌面/移动）与产品弹窗截图
+│  ├─ asset-map.md            图片来源、裁切坐标、排除项
+│  └─ screenshots/            home-desktop.png · home-mobile.png · home-dialog.png
 ├─ tests/
-│  ├─ interactions.mjs        Playwright 交互/响应式/reduced-motion 测试
+│  ├─ interactions.mjs        Playwright 交互、响应式与动效降级测试
 │  └─ accessibility.mjs       axe-core 审计
-├─ archive/passport-bazaar/   之前那版 Passport Bazaar 文化站（完整保留，不被新站引用）
-├─ server.js                  零依赖静态预览服务器
+├─ server.js                  零依赖本地静态预览服务器（含 CSP 等基础头）
 ├─ package.json / package-lock.json
-└─ 深信大-素材包-20261222.zip 原始素材包（未改动）
+├─ .gitignore / .nojekyll
+├─ archive/                   仅本地、被 .gitignore 排除、不上线：
+│  ├─ three-directions/       选定 B 之前的完整 A/B/C + 对比入口备份
+│  └─ passport-bazaar/        上一版 Passport Bazaar 文化站
+└─ 深信大-素材包-20261222.zip 原始素材包（未改动，本地保留，不上线）
 ```
 
----
-
-## 内容、LOGO 与图片处理
-
-### 去 LOGO 的做法
-
-1. **完全不引用**素材包里的 LOGO 文件、品牌字样素材、证书图标、证书扫描件、带明显他方标识的客户案例图；这些文件在成品站中没有副本。
-2. 新站所有品牌出现处统一改为中性文字商标 **NORTHTRACE**（纯文字，无图形标），Hero、页头、页脚、弹窗和页面 title 一致。
-3. 14 张产品图用 `scripts/process-images.py` 抠掉白底，保留透明通道；图上的极小器件丝印/实物标识属于产品实物细节，不是来源公司 LOGO。
-4. 工厂图只使用 3 张裁切图：裁切范围刻意避开有 GKG、Dell 等品牌屏幕和铭牌的区域，再用 CSS 降饱和/微调对比与叠加颗粒。未直接引用任何完整素材工厂图。
-5. 旧站 `archive/passport-bazaar/` 原样保留作历史归档，新站不链接、不引用它；新站根路径与旧站无关。
-6. 英文文案是根据素材包 `文案.md` 及各目录说明**重新撰写/改写**的，不是逐句机翻；图片下的产品名/简介是为适配照片素材而写的参照说明，不宣称是具名客户案例或性能承诺。
-
-更细到文件一级的原图对应关系、裁切坐标与排除清单见 **[docs/asset-map.md](docs/asset-map.md)**。
-
-### 需要保留的声明
-
-- `NORTHTRACE` 是演示用中性品牌，不代表素材来源公司的真实品牌。
-- 所有数字与能力表述（45,000 m²、600+ 人、32 层、12 oz、80k CPH、9 条 SMT / 4 条 DIP、98.7%、99.2%、60+ 国家、500,000+ 件等）来自所给素材或其英文改写；正式上线前请企业自行核实最新口径。
-- 认证只作为文字陈述保留，不代表本项目获得任何认证，也不构成认证机构背书。
-- 字体许可与来源见 `assets/fonts/licenses/` 与 `docs/asset-map.md`。
+公开仓库只包含可运行站点、素材、测试与文档；`archive/`、原始 ZIP、`_work/`、`node_modules/` 不发布。原文的三方向说明备份在 `archive/three-directions/README.md`。
 
 ---
 
-## 设计/技术要点
+## 图片来源与去 LOGO 说明
 
-- 纯静态 HTML + CSS + 原生 JavaScript，无框架、无运行时依赖、无第三方跟踪。
-- 7 套字体全部自托管 WOFF2（Newsreader、Manrope、Bebas Neue、Space Grotesk、Syne、DM Sans、IBM Plex Mono），不请求 Google Fonts。
-- `scripts/app.js` 为每个主题注入内联 SVG sprite，图标不依赖图标库。
-- 语义化地标：每页 `main`、header/nav/footer 与带标签的 `aside`；跳转链接、焦点可见环、`aria-expanded`、`aria-controls`、`aria-selected`、Tab 的 roving `tabindex`、弹窗 `aria-modal` + 焦点回收。
-- 三套页面首屏配色对比度均经 axe 检查；原先偏亮的铁锈红与夜场次级文字已调深至 WCAG AA。
-- `server.js` 带 CSP、`X-Content-Type-Options` 等基础响应头；仅用于本地预览与静态托管参考。
-- 对比入口 `index.html` 为中性设计，不复用 A/B/C 任何一套主题，确保看到的是“三个不同方向”，而不是三套皮肤外加一个偏向某一方的首页。
+- **产品图**：14 张由 `scripts/process-images.py` 从原始 JPG 抠出透明底并转 WebP；背景识别只处理与画面边缘连通的白色区域，保留板内浅色器件。产品英文名/规格为基于可见板型的编辑命名，不是厂商料号或性能承诺；弹窗内有免责声明。
+- **工厂图**：只使用 3 张裁切图（`factory-line-tall.jpg`、`factory-line-wide.jpg`、`factory-operator.jpg`），裁切区域避开设备屏幕、品牌铭牌与标识，再用 CSS 做降饱和、微对比和颗粒叠层。完整工厂原图不上线。
+- **完全不用**：来源 LOGO 文件及变体、证书徽章、证书扫描件、带明显他方品牌的客户案例图片、中文原文。
+- **品牌**：全部替换为新造中性文字商标 NORTHTRACE；认证仅保留纯文字标签，不含认证机构图形。
+- **图片实物丝印**：板上极小的器件/连接器丝印是产品照片的物理细节，不是来源公司 LOGO；如要求“绝对零他方字样”，需重新拍摄或对具体板子做局部修图，本交付未逐一抹除元件小字。
+- 具体原图对应、裁切坐标见 [docs/asset-map.md](docs/asset-map.md)。
+
+### GitHub Pages 部署
+
+- 仓库：`jb100283/jb100283.github.io`（公开）；Pages source = `main` / `/`，构建方式为 legacy；`https_enforced: true`。
+- 首次发布通过 GitHub REST API 完成（当前网络直连 `github.com` 的 Git 智能 HTTPS 会被重置，但 `api.github.com` 与 Pages 站点正常）。本机不再保留 `.git` 与部署脚本；后续可直接在 GitHub 网页编辑，或在本机 `git clone` 后按常规流程部署。
+- 部署凭证只保存在 Windows 用户环境变量 `GITHUB_TOKEN` 与 `GH_TOKEN` 中，没有写入仓库。
+- 站点全部为静态文件，任何静态托管也可直接使用；`server.js` 仅用于本地预览。
 
 ---
 
-## 已验证的结论（摘要）
+## 已知边界
 
-| 项目 | 结果 |
-| --- | --- |
-| 交互用例 | 27 通过 / 0 失败 |
-| 运行时错误（console / pageerror） | 0 |
-| 横向溢出检查（三套 + 入口 × 390 / 375 / 320px） | 通过 |
-| axe WCAG 2 A/AA + 2.1 AA + best-practice | 17 状态，0 违规 |
-| reduced-motion 三套首页 | 通过（状态为最终静态呈现） |
-| 图片加载失败 | 0 |
-| 首屏截图 | 桌面 1440×1000 与移动 390×844 均已目检 |
-
-原始 ZIP `深信大-素材包-20261222.zip` 保持原样，未修改、未重新打包。临时构建目录 `_work/`、中间截图与 `node_modules/` 已清理；重新运行测试只需 `npm ci`。
+- 数字（45,000 m²、600+ 人、32 层、12 oz、80,000 CPH、800 万点/日、98.7%、99.2%、60+ 国家、500,000+ 件等）与能力陈述来自所给素材及其英文改写；未独立核验，上线前请企业确认最新口径。
+- 询价表单是前端演示，不发送邮件/请求；`hello@northtrace.example` 为占位地址。
+- NORTHTRACE 为本次演示的虚构品牌，不代表素材来源方；产品名与认证标志权利归其各自所有者。
+- 字体全部自托管 WOFF2，许可文本在 `assets/fonts/licenses/`；不请求 Google Fonts，不加载第三方脚本或统计。

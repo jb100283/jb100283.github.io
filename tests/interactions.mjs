@@ -27,12 +27,25 @@ async function step(name, fn) {
   try { await fn(); results.push({ group, name, ok: true }); console.log(`PASS [${group}] ${name}`); }
   catch (e) { results.push({ group, name, ok: false, error: e.message }); console.log(`FAIL [${group}] ${name}\n  ${e.message}`); throw e; }
 }
+async function gotoWithRetry(page, url) {
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      return await page.goto(url, { waitUntil: 'domcontentloaded' });
+    } catch (error) {
+      lastError = error;
+      if (!/ERR_CONNECTION|ERR_TIMED_OUT|Timeout .* exceeded|ERR_NAME_NOT_RESOLVED/i.test(error.message)) throw error;
+      await page.waitForTimeout(1500 * (attempt + 1));
+    }
+  }
+  throw lastError;
+}
 async function open(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', ...options });
   const page = await context.newPage();
   page.on('pageerror', (e) => runtimeErrors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') runtimeErrors.push(`console: ${m.text()}`); });
-  await page.goto(BASE + 'index.html', { waitUntil: 'networkidle' });
+  await gotoWithRetry(page, BASE + 'index.html');
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
   await page.waitForTimeout(120);
@@ -214,7 +227,7 @@ try {
       { file: 'factory.html', label: 'Factory', title: 'The floor — NORTHTRACE', heading: /45,000 m²\s*of proof\./ }
     ];
     const gotoAndSettle = async (file) => {
-      const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+      const response = await gotoWithRetry(page, BASE + file);
       assert.equal(response.status(), 200);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(120);
@@ -334,7 +347,7 @@ try {
       for (const file of ['index.html', 'capabilities.html', 'builds.html', 'industries.html', 'quality.html', 'factory.html']) {
         for (const width of [390, 375, 320]) {
           await page.setViewportSize({ width, height: 844 });
-          const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+          const response = await gotoWithRetry(page, BASE + file);
           assert.equal(response.status(), 200);
           await page.waitForTimeout(120);
           const m = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));

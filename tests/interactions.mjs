@@ -174,6 +174,95 @@ try {
     await context.close();
   }
 
+  group = 'routes';
+  {
+    const { context, page } = await open();
+    const navPages = [
+      { file: 'capabilities.html', label: 'Capabilities', title: 'Capabilities — NORTHTRACE', heading: /The hard part,\s*handled\./ },
+      { file: 'builds.html', label: 'Builds', title: 'Selected builds — NORTHTRACE', heading: /Selected\s*builds\./ },
+      { file: 'industries.html', label: 'Industries', title: 'Industries — NORTHTRACE', heading: /Made for the\s*real world\./ },
+      { file: 'quality.html', label: 'Quality', title: 'Quality — NORTHTRACE', heading: /Zero\s*blind spots\./ },
+      { file: 'factory.html', label: 'Factory', title: 'The floor — NORTHTRACE', heading: /45,000 m²\s*of proof\./ }
+    ];
+    const gotoAndSettle = async (file) => {
+      const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+      assert.equal(response.status(), 200);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(120);
+    };
+    await step('desktop nav exposes five dedicated page links', async () => {
+      const links = await page.locator('.nf-nav a').evaluateAll((anchors) => anchors.map((a) => ({ label: a.textContent.trim(), href: a.getAttribute('href') })));
+      assert.deepEqual(links, navPages.map(({ label, file }) => ({ label, href: file })));
+      const mobileLinks = await page.locator('#mobileNav nav a').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')));
+      assert.deepEqual(mobileLinks, navPages.map(({ file }) => file));
+      assert.equal(await page.locator('.nf-nav a[aria-current="page"]').count(), 0);
+    });
+    await step('each nav destination loads its own h1, breadcrumb, active state and RFQ', async () => {
+      for (const cfg of navPages) {
+        await gotoAndSettle(cfg.file);
+        assert.equal(await page.locator('h1').count(), 1);
+        assert.equal(await page.locator('h1').innerText(), cfg.title);
+        assert.match(await page.locator('.nf-head h2').innerText(), cfg.heading);
+        assert.equal(await page.locator('.nf-crumbs__current').textContent(), cfg.label);
+        assert.deepEqual(await page.locator('.nf-nav a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
+        assert.deepEqual(await page.locator('#mobileNav nav a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
+        assert.deepEqual(await page.locator('.nf-footer__col a[aria-current="page"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), [cfg.file]);
+        assert.equal(await page.locator('.nf-header .nf-brand').getAttribute('href'), 'index.html');
+        assert.equal(await page.locator('.nf-footer .nf-brand').getAttribute('href'), 'index.html');
+        assert.equal(await page.locator('[data-rfq-form]').count(), 1);
+        assert.equal(await page.locator('#quote').count(), 1);
+        assert.equal(await page.locator('a[href="#capabilities"], a[href="#builds"], a[href="#industries"], a[href="#quality"], a[href="#factory"]').count(), 0);
+        if (cfg.file === 'capabilities.html') {
+          assert.equal(await page.locator('.nf-tablist [role="tab"]').count(), 4);
+          assert.equal(await page.locator('.nf-panel:not([hidden])').count(), 1);
+        } else if (cfg.file === 'builds.html') {
+          assert.equal(await page.locator('#boardList .room__item').count(), 8);
+          assert.match(await page.locator('#boardStage h3').innerText(), /ARM Control/);
+        } else if (cfg.file === 'industries.html') {
+          assert.equal(await page.locator('#industryGridB .b-industry').count(), 6);
+        } else if (cfg.file === 'quality.html') {
+          assert.equal(await page.locator('#qualityGatesB .b-gate').count(), 6);
+        } else if (cfg.file === 'factory.html') {
+          assert.equal(await page.locator('#processRailB .nf-flow__step').count(), 5);
+          assert.equal(await page.locator('.nf-history li').count(), 6);
+        }
+      }
+    });
+    await step('clicking navigation links goes to separate URLs and marks the current page', async () => {
+      await gotoAndSettle('index.html');
+      await page.locator('.nf-nav a[href="quality.html"]').click();
+      await page.waitForURL('**/quality.html');
+      assert.match(await page.locator('.nf-head h2').innerText(), /Zero\s*blind spots\./);
+      assert.equal(await page.locator('.nf-nav a[aria-current="page"]').getAttribute('href'), 'quality.html');
+      await page.locator('.nf-nav a[href="capabilities.html"]').click();
+      await page.waitForURL('**/capabilities.html');
+      assert.match(await page.locator('.nf-head h2').innerText(), /The hard part,\s*handled\./);
+      assert.equal(await page.locator('.nf-nav a[aria-current="page"]').getAttribute('href'), 'capabilities.html');
+      await page.locator('.nf-header .nf-brand').click();
+      await page.waitForURL('**/index.html');
+      assert.match(await page.title(), /PCB fabrication & assembly/);
+    });
+    await step('Builds page Board Room opens a build file and prefills its own RFQ', async () => {
+      await gotoAndSettle('builds.html');
+      const items = page.locator('#boardList .room__item');
+      await items.nth(1).click();
+      assert.equal(await items.nth(1).getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#boardStage h3').innerText(), 'Four-Element Microstrip Antenna Array');
+      await page.locator('#boardStage [data-product]').click();
+      await page.waitForTimeout(220);
+      assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), true);
+      await page.locator('#projectDialog [data-rfq-product]').click();
+      await page.waitForTimeout(900);
+      assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), false);
+      assert.match(page.url(), /\/builds\.html$/);
+      const form = page.locator('[data-rfq-form]');
+      assert.equal(await form.locator('[name="service"]').inputValue(), 'Turnkey PCBA');
+      assert.match(await form.locator('[name="message"]').inputValue(), /Four-Element Microstrip Antenna Array/);
+      assert.equal(await form.locator('[name="message"]').evaluate((el) => document.activeElement === el), true);
+    });
+    await context.close();
+  }
+
   group = 'mobile';
   {
     const { context, page } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -182,7 +271,7 @@ try {
       assert.equal(await page.evaluate(() => scrollY), 0);
       assert.equal(await page.locator('#cap-tab-fab').getAttribute('aria-selected'), 'true');
     });
-    await step('mobile nav opens, closes on link and Escape', async () => {
+    await step('mobile nav lists the five page links, navigates on click and closes on Escape', async () => {
       const toggle = page.locator('[data-nav-toggle]');
       assert.equal(await toggle.isVisible(), true);
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
@@ -191,8 +280,11 @@ try {
       const menu = page.locator('#mobileNav');
       assert.equal(await menu.isVisible(), true);
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert.deepEqual(await menu.locator('nav a').evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href'))), ['capabilities.html', 'builds.html', 'industries.html', 'quality.html', 'factory.html']);
       await menu.locator('nav a').first().click();
-      await page.waitForTimeout(160);
+      await page.waitForURL('**/capabilities.html');
+      await page.waitForTimeout(120);
+      assert.match(await page.locator('.nf-head h2').innerText(), /The hard part,\s*handled\./);
       assert.equal(await menu.isVisible(), false);
       assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
       await toggle.click();
@@ -202,12 +294,16 @@ try {
       assert.equal(await menu.isVisible(), false);
       assert.equal(await toggle.evaluate((el) => document.activeElement === el), true);
     });
-    await step('no horizontal overflow at 390 / 375 / 320', async () => {
-      for (const width of [390, 375, 320]) {
-        await page.setViewportSize({ width, height: 844 });
-        await page.waitForTimeout(150);
-        const m = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
-        assert.equal(m.scroll, m.client, `width ${width}: ${JSON.stringify(m)}`);
+    await step('all six pages have no horizontal overflow at 390 / 375 / 320', async () => {
+      for (const file of ['index.html', 'capabilities.html', 'builds.html', 'industries.html', 'quality.html', 'factory.html']) {
+        for (const width of [390, 375, 320]) {
+          await page.setViewportSize({ width, height: 844 });
+          const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+          assert.equal(response.status(), 200);
+          await page.waitForTimeout(120);
+          const m = await page.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
+          assert.equal(m.scroll, m.client, `${file} at ${width}: ${JSON.stringify(m)}`);
+        }
       }
     });
     await context.close();

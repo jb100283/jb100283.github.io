@@ -40,24 +40,30 @@ async function audit(page, label) {
   for (const v of result) console.log(JSON.stringify({ label, ...v }));
 }
 
+const sitePages = ['index.html', 'capabilities.html', 'builds.html', 'industries.html', 'quality.html', 'factory.html'];
 for (const view of [{ key: 'desktop', width: 1440, height: 1000, mobile: false }, { key: 'mobile', width: 390, height: 844, mobile: true }]) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, locale: 'en-US', isMobile: view.mobile, hasTouch: view.mobile });
   const page = await context.newPage();
-  await page.goto(BASE + 'index.html', { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
-  await page.evaluate(() => { document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = Number(el.dataset.count).toLocaleString('en-US', { minimumFractionDigits: Number(el.dataset.decimals || 0), maximumFractionDigits: Number(el.dataset.decimals || 0) }); }); });
-  await page.waitForTimeout(200);
-  await audit(page, `${view.key}-initial`);
-  await page.evaluate(() => window.NORTHTRACE_UI.openProduct(window.NORTHTRACE.products[0].id));
-  await page.waitForTimeout(200);
-  await audit(page, `${view.key}-product-dialog`);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(100);
-  if (view.mobile) {
-    await page.locator('[data-nav-toggle]').click();
-    await page.waitForTimeout(180);
-    await audit(page, 'mobile-nav');
+  for (const file of sitePages) {
+    const response = await page.goto(BASE + file, { waitUntil: 'networkidle' });
+    if (!response || response.status() !== 200) throw new Error(`Expected HTTP 200 for ${file}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} .js .reveal{opacity:1!important;translate:none!important;transition:none!important} [data-count]{transition:none!important}' });
+    await page.evaluate(() => { document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = Number(el.dataset.count).toLocaleString('en-US', { minimumFractionDigits: Number(el.dataset.decimals || 0), maximumFractionDigits: Number(el.dataset.decimals || 0) }); }); });
+    await page.waitForTimeout(200);
+    await audit(page, `${file}-${view.key}-initial`);
+    if (file === 'index.html') {
+      await page.evaluate(() => window.NORTHTRACE_UI.openProduct(window.NORTHTRACE.products[0].id));
+      await page.waitForTimeout(200);
+      await audit(page, `${view.key}-product-dialog`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      if (view.mobile) {
+        await page.locator('[data-nav-toggle]').click();
+        await page.waitForTimeout(180);
+        await audit(page, 'mobile-nav');
+      }
+    }
   }
   await context.close();
 }

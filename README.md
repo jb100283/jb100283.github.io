@@ -6,13 +6,28 @@
 
 在一个 PCB 制造故事的三种英文提案中，最终选定 **B · Night Fab**。现在根首页就是这套暗夜工业风页面；原来的 A/B/C 切换条、Edition B 标注、对比入口以及页脚的 Editions 栏已去掉，替换为地点/认证信息栏与 Contact 页脚，使它成为一套完整、可对外使用的官网首页，而不是设计提案展示页。
 
+**导航栏的五个栏目现在各自是独立页面**：Capabilities、Builds、Industries、Quality、Factory。桌面导航、移动导航和页脚 Explore 链接都指向各自的 HTML 页面；每个页面有独立 URL、标题、面包屑、当前导航高亮和表单，首页保留完整概览。
+
 Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做成一块“通电的板”：32 层、12 oz、80,000 CPH 这些数字成为画面的主角，再用克制的等宽字体标签和线框把工业感收住。其余两套方案与对比入口已完整归档到本地 `archive/three-directions/`，不会出现在公开网站上。
 
 > 品牌说明：来源 LOGO 已全部去除，站点统一使用为本次演示新造的中性文字商标 **NORTHTRACE**（无图形标）。邮箱 `hello@northtrace.example` 和询价表单均为演示占位，表单不会发送数据。正式商业化前请替换为经确认的品牌名、邮箱、表单接收端与法律主体信息。
 
 ---
 
-## 页面内容
+## 页面结构
+
+| 导航 | 页面文件 | 地址 | 页面主体 |
+| --- | --- | --- | --- |
+| Home | `index.html` | https://jb100283.github.io/ | 完整品牌首页：Hero、数据、能力概览、作品、行业、质量、工厂、询价 |
+| Capabilities | `capabilities.html` | https://jb100283.github.io/capabilities.html | 四项能力 Tab + 每项 6 格规格 |
+| Builds | `builds.html` | https://jb100283.github.io/builds.html | The Board Room 8 个精选作品切换器 + 产品弹窗 + 询价 |
+| Industries | `industries.html` | https://jb100283.github.io/industries.html | 6 个行业应用卡片 |
+| Quality | `quality.html` | https://jb100283.github.io/quality.html | 质量主张、100% SPI/AOI/3× 检验、6 道质量关卡、工厂照片 |
+| Factory | `factory.html` | https://jb100283.github.io/factory.html | 45,000 m² 园区、工厂数据、发展历程与 5 步制造流程 |
+
+每个栏目页都复用了同一套 topbar、固定页头、面包屑（Home / 当前页）、询价区与页脚；当前栏目在桌面导航、移动菜单和页脚中均有 `aria-current="page"` 与酸绿色高亮。`builds.html` 的产品弹窗预填会滚动到该页面自己的询价表单，不离开当前页面。
+
+### 首页区块
 
 | 区块 | 内容与特点 |
 | --- | --- |
@@ -29,9 +44,10 @@ Night Fab 用墨黑底、酸性荧光绿、铜橙与大字号的 Bebas Neue 做�
 
 ### 交互与无障碍
 
-- **共享产品弹窗**：点击任意作品或 Board Room 的 “Open the build file” → 显示规格与应用 → More reference builds 可原地切换（来自完整 14 张产品素材库）→ “Discuss a build like this” 预填询价表单并滚动到报价区。
+- **共享产品弹窗**：点击任意作品或 Board Room 的 “Open the build file” → 显示规格与应用 → More reference builds 可原地切换（来自完整 14 张产品素材库）→ “Discuss a build like this” 预填当前页面的询价表单并滚动到报价区。
 - **表单**：必填校验、邮箱格式校验、聚焦第一个错误字段；成功面板带姓名、可重置；仅浏览器内演示，不发请求。
-- **移动端**：导航开合、链接/按钮点击后自动关闭、Esc 关闭并归还焦点；390 / 375 / 320 px 均无横向溢出。
+- **跨页面导航**：点击导航项进入对应独立 URL 并高亮当前栏目；页脚 Explore 与品牌文字链回首页；移动菜单列出五个页面链接，点击后完成页面跳转。
+- **移动端**：导航开合、链接/按钮点击后自动关闭、Esc 关闭并归还焦点；六个页面在 390 / 375 / 320 px 均无横向溢出。
 - **Tab**：支持鼠标点击与 `ArrowLeft/Right/Up/Down`、`Home/End`；移动端选中的 Tab 自动滚入视野，初始化时不再触发页面自动滚动。
 - **动效降级**：`prefers-reduced-motion: reduce` 下显现动画、计数器、跑马灯与悬停位移静止为最终状态。
 - **无障碍**：语义地标、skip link、可见焦点、`aria-expanded` / `aria-selected` / `aria-pressed`、弹窗 `aria-modal` 与焦点回归；配对比度调深的次级文字与酸绿强调色。
@@ -51,12 +67,12 @@ npm test                  # 交互测试 + axe 无障碍审计
 
 `npm start` 不需要运行时 npm 依赖，只需要 Node 内置模块；默认只绑定 `127.0.0.1:4173`，可设置 `HOST` / `PORT`。测试默认访问本地 `http://127.0.0.1:4173/`，可设置 `SITE_URL`（例如 `https://jb100283.github.io/`）对线上复测，或用 `BROWSER_PATH` 指定浏览器路径。
 
-当前测试结果（本地预览与 GitHub Pages 线上地址均已通过）：
+当前本地测试结果：
 
-- **交互 / 响应式 / reduced-motion：11 / 11 通过，0 运行时错误**。覆盖首页结构（根页面、无版本切换残留）、能力 Tab、Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、移动端初始不跳滚动、移动导航、390/375/320 无横向溢出、reduced-motion。
-- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：5 个审计状态，0 违规**。状态：桌面首页、桌面产品弹窗、移动首页、移动产品弹窗、移动导航。
+- **交互 / 响应式 / reduced-motion：15 / 15 通过，0 运行时错误**。覆盖首页结构、能力 Tab、Board Room 点击与方向键、产品弹窗切换与 RFQ 预填、表单校验/成功/重置、Esc 关闭并归还焦点、五个导航目标页的独立标题/面包屑/当前项/内容、点击导航跳转、Builds 页弹窗与 RFQ、移动端初始不跳滚动、移动菜单跨页跳转、六页 × 390/375/320 无横向溢出、reduced-motion。
+- **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：15 个审计状态，0 违规**。状态：六个页面 × 桌面/移动共 12 个初始状态，加首页桌面/移动产品弹窗和首页移动导航 3 个状态。栏目页使用 `sr-only` 的 h1 + 章节 h2，保持正确的标题层级。
 - 桌面 1440×1000 与移动 390×844 已截图目检；图片加载失败为 0。
-- GitHub Pages 已启用并强制 HTTPS；线上 https://jb100283.github.io/ 复测同一套 suite：11/11 通过、axe 5 个状态 0 违规。
+- GitHub Pages 已启用并强制 HTTPS。
 
 > 以上是自动化与人工检查结论；正式上线前仍应由站点所有者核实文案数字、表单接收端、隐私说明与品牌使用。
 
@@ -67,6 +83,11 @@ npm test                  # 交互测试 + axe 无障碍审计
 ```text
 D:\网站
 ├─ index.html                 最终首页（Night Fab，根路径）
+├─ capabilities.html          导航 01 · 能力矩阵
+├─ builds.html                导航 02 · The Board Room
+├─ industries.html            导航 03 · 行业应用
+├─ quality.html               导航 04 · 质量与测试
+├─ factory.html               导航 05 · 工厂与流程
 ├─ data.js                    window.NORTHTRACE：共用文案、4 组能力 × 6 规格、6 行业、
 │                             6 质量关卡、5 步流程、7 里程碑、14 个产品素材条目
 ├─ styles/

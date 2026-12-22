@@ -2,10 +2,15 @@
 
 根据 `深信大-素材包-20261222.zip` 中的文案与图片，重写并制作了三套**完整、可交互、响应式的英文网站方向**。三套版共用同一份事实与图片资产，但排版、字体、配色、节奏与核心交互完全不同；另有一个中性的对比入口页，方便并排挑选。
 
-- **入口 / 方向对比**：`http://127.0.0.1:4173/`
-- **A · Precision Journal（杂志编辑风）**：`http://127.0.0.1:4173/editorial.html`
-- **B · Night Fab（暗夜工业风）**：`http://127.0.0.1:4173/night-fab.html`
-- **C · Blueprint（明亮蓝图工程师风）**：`http://127.0.0.1:4173/blueprint.html`
+**已部署到 GitHub Pages：**
+
+- **在线入口 / 方向对比**：https://jb100283.github.io/
+- **A · Precision Journal（杂志编辑风）**：https://jb100283.github.io/editorial.html
+- **B · Night Fab（暗夜工业风）**：https://jb100283.github.io/night-fab.html
+- **C · Blueprint（明亮蓝图工程师风）**：https://jb100283.github.io/blueprint.html
+- **GitHub 源码仓库**：https://github.com/jb100283/jb100283.github.io
+
+本地预览（`npm start` 后）：`http://127.0.0.1:4173/`。公开仓库只包含站点运行文件、字体/图片资产、测试与文档；原始素材包、旧站归档 `archive/`、`_work/` 与 `node_modules/` 仅保留在本地，不随公开仓库发布。下文目录树是本地完整交付结构。
 
 > 品牌说明：因为必须去掉来源 LOGO，三套页面统一使用为本次演示新造的中性文字商标 **NORTHTRACE**，没有图形标志，也不是来源方的真实品牌。邮箱 `hello@northtrace.example` 和询价表单均为占位演示，表单不会发送数据。上线前请替换为经确认的品牌名、邮箱与表单接收端。
 

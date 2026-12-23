@@ -22,8 +22,9 @@ console.log(`Browser: ${executablePath}`);
 const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-gpu'] });
 const results = [];
 const runtimeErrors = [];
-const formRequests = [];
-let formResponse = { status: 200, body: { success: 'true', message: 'Mocked FormSubmit success' } };
+const emailRequests = [];
+const classRequests = [];
+let classResponse = { status: 200, body: { success: true, message: 'Mocked class inquiry record' } };
 let group = '';
 async function step(name, fn) {
   try { await fn(); results.push({ group, name, ok: true }); console.log(`PASS [${group}] ${name}`); }
@@ -43,15 +44,29 @@ async function gotoWithRetry(page, url) {
   throw lastError;
 }
 async function installFormMock(page) {
+  async function readPayload(request) {
+    const raw = request.postData() || '';
+    try { return JSON.parse(raw); } catch { return Object.fromEntries(new URLSearchParams(raw).entries()); }
+  }
   await page.route('https://formsubmit.co/**', async (route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'accept, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
       return;
     }
-    const payload = Object.fromEntries(new URLSearchParams(request.postData() || '').entries());
-    formRequests.push({ url: request.url(), method: request.method(), payload, contentType: request.headers()['content-type'] || '' });
-    await route.fulfill({ status: formResponse.status, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify(formResponse.body) });
+    const payload = await readPayload(request);
+    emailRequests.push({ url: request.url(), method: request.method(), payload, contentType: request.headers()['content-type'] || '' });
+    await route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify({ success: 'true', message: 'Mocked FormSubmit success' }) });
+  });
+  await page.route('https://inquiry-proxy.cpu152650311.workers.dev/inquiry', async (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'accept, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
+      return;
+    }
+    const payload = await readPayload(request);
+    classRequests.push({ url: request.url(), method: request.method(), payload, contentType: request.headers()['content-type'] || '' });
+    await route.fulfill({ status: classResponse.status, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' }, body: JSON.stringify(classResponse.body) });
   });
 }
 async function open(options = {}) {
@@ -67,18 +82,19 @@ async function open(options = {}) {
   return { context, page };
 }
 
-async function fillAndSubmitRfq(page, expectService = 'Turnkey PCBA') {
+async function fillAndSubmitRfq(page) {
   const form = page.locator('[data-rfq-form]');
-  const before = formRequests.length;
+  const emailBefore = emailRequests.length;
+  const classBefore = classRequests.length;
   for (const name of ['name', 'email', 'company', 'message']) await form.locator(`[name="${name}"]`).fill('');
-  await form.locator('[name="service"]').selectOption('');
   await form.locator('button[type="submit"]').click();
   assert.equal(await page.locator('[data-error-for="name"]').innerText(), 'Please enter your name.');
   assert.equal(await page.locator('[data-error-for="email"]').innerText(), 'Please enter a valid work email.');
-  assert.equal(await page.locator('[data-error-for="service"]').innerText(), 'Please choose a capability.');
   assert.equal(await page.locator('[data-error-for="message"]').innerText(), 'Tell us a little more — at least 10 characters.');
   assert.equal(await form.locator('[name="name"]').evaluate((el) => document.activeElement === el), true);
-  assert.equal(formRequests.length, before, 'invalid submissions must not call the form endpoint');
+  assert.equal(emailRequests.length, emailBefore, 'invalid submissions must not call the email endpoint');
+  assert.equal(classRequests.length, classBefore, 'invalid submissions must not call the class endpoint');
+  assert.equal(await form.locator('[name="service"]').count(), 0, 'the sxd25 form uses name, email, company and message only');
   await form.locator('[name="name"]').fill('Alex Morgan');
   await form.locator('[name="name"]').dispatchEvent('input');
   assert.equal(await page.locator('[data-error-for="name"]').innerText(), '');
@@ -88,7 +104,6 @@ async function fillAndSubmitRfq(page, expectService = 'Turnkey PCBA') {
   await form.locator('[name="email"]').fill('alex@northtrace.example');
   await form.locator('[name="name"]').fill('Alex Morgan');
   await form.locator('[name="company"]').fill('Example Systems');
-  await form.locator('[name="service"]').selectOption(expectService);
   await form.locator('[name="message"]').fill('Six-layer control board, 2,000 units per year. Gerber and BOM available on request.');
   await form.locator('button[type="submit"]').click();
   const success = page.locator('[data-rfq-success]');
@@ -96,53 +111,67 @@ async function fillAndSubmitRfq(page, expectService = 'Turnkey PCBA') {
   assert.equal(await success.isVisible(), true);
   assert.equal(await form.isVisible(), false);
   assert.match(await success.innerText(), /Alex/);
-  assert.match(await success.innerText(), /sent to our team/i);
-  assert.doesNotMatch(await success.innerText(), /concept site sends no data/i);
-  const sent = formRequests.slice(before);
-  assert.equal(sent.length, 1, 'a valid submission should make one AJAX request');
-  const request = sent[0];
-  assert.equal(request.method, 'POST');
-  assert.equal(request.url, 'https://formsubmit.co/ajax/18340426@qq.com');
-  assert.match(request.contentType, /^application\/x-www-form-urlencoded/);
-  assert.equal(request.payload.name, 'Alex Morgan');
-  assert.equal(request.payload.email, 'alex@northtrace.example');
-  assert.equal(request.payload.company, 'Example Systems');
-  assert.equal(request.payload.service, expectService);
-  assert.match(request.payload.message, /Six-layer control board/);
-  assert.equal(request.payload.page, '/index.html');
-  assert.equal(request.payload._replyto, 'alex@northtrace.example');
-  assert.equal(request.payload._captcha, 'false');
-  assert.equal(request.payload._template, 'table');
-  assert.match(request.payload._subject, new RegExp(expectService.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(request.payload.submitted_at, /^\d{4}-\d{2}-\d{2}T.*Z$/);
+  assert.match(await success.innerText(), /Thank you — your inquiry has been received\./);
+  assert.equal(await page.locator('#inq-status').getAttribute('role'), 'status');
+
+  const emails = emailRequests.slice(emailBefore);
+  const classes = classRequests.slice(classBefore);
+  assert.equal(emails.length, 1, 'a valid submission should make one FormSubmit email request');
+  assert.equal(classes.length, 1, 'a valid submission should make one class-system request');
+  const email = emails[0];
+  assert.equal(email.method, 'POST');
+  assert.equal(email.url, 'https://formsubmit.co/ajax/18340426@qq.com');
+  assert.match(email.contentType, /^application\/x-www-form-urlencoded/);
+  assert.equal(email.payload.name, 'Alex Morgan');
+  assert.equal(email.payload.email, 'alex@northtrace.example');
+  assert.equal(email.payload.company, 'Example Systems');
+  assert.match(email.payload.message, /Six-layer control board/);
+  assert.equal(email.payload._subject, '网站询盘 · Alex Morgan');
+  assert.equal(email.payload._template, 'table');
+  assert.equal(email.payload._captcha, 'false');
+
+  const classRequest = classes[0];
+  assert.equal(classRequest.method, 'POST');
+  assert.equal(classRequest.url, 'https://inquiry-proxy.cpu152650311.workers.dev/inquiry');
+  assert.match(classRequest.contentType, /^application\/json/);
+  assert.deepEqual(classRequest.payload, {
+    source: '云汉',
+    name: 'Alex Morgan',
+    email: 'alex@northtrace.example',
+    company: 'Example Systems',
+    message: 'Six-layer control board, 2,000 units per year. Gerber and BOM available on request.',
+    site_url: new URL(BASE).origin,
+    page: '/index.html',
+    _honey: ''
+  });
+
   await success.locator('[data-rfq-reset]').click();
   await page.waitForTimeout(80);
   assert.equal(await form.isVisible(), true);
   assert.equal(await success.isVisible(), false);
   assert.equal(await form.locator('[name="name"]').inputValue(), '');
 
-  const goodResponse = formResponse;
-  formResponse = { status: 200, body: { success: 'false', message: 'This form needs Activation.' } };
+  const goodResponse = classResponse;
+  classResponse = { status: 200, body: { success: false, message: 'Please fill in name, email and message.' } };
   try {
     await form.locator('[name="name"]').fill('Jamie Chen');
     await form.locator('[name="email"]').fill('jamie@example.com');
     await form.locator('[name="company"]').fill('Example Labs');
-    await form.locator('[name="service"]').selectOption('DFM review');
     await form.locator('[name="message"]').fill('Please review the stack-up for our new sensor board.');
     await form.locator('button[type="submit"]').click();
     const status = page.locator('[data-rfq-status]');
     await page.locator('[data-rfq-status][data-state="error"]').waitFor({ state: 'visible', timeout: 5000 });
-    assert.match(await status.innerText(), /couldn.t send your brief/i);
-    assert.match(await status.innerText(), /18340426@qq\.com/);
+    assert.equal(await status.innerText(), 'Please fill in name, email and message.');
     assert.equal(await form.isVisible(), true);
     assert.equal(await success.isVisible(), false);
     assert.equal(await form.locator('button[type="submit"]').isDisabled(), false);
     assert.equal(await form.getAttribute('aria-busy'), null);
-    assert.equal(formRequests.length, before + 2);
+    assert.equal(emailRequests.length, emailBefore + 2);
+    assert.equal(classRequests.length, classBefore + 2);
     await form.evaluate((el) => { el.reset(); el.dispatchEvent(new Event('input', { bubbles: true })); });
     assert.equal(await status.isVisible(), false);
   } finally {
-    formResponse = goodResponse;
+    classResponse = goodResponse;
   }
 }
 
@@ -165,7 +194,6 @@ async function modalAndPrefill(page) {
   assert.equal(await dialog.evaluate((d) => d.open), false);
   await page.waitForTimeout(850);
   const form = page.locator('[data-rfq-form]');
-  assert.equal(await form.locator('[name="service"]').inputValue(), 'Turnkey PCBA');
   assert.match(await form.locator('[name="message"]').inputValue(), new RegExp(`I'd like to discuss a build similar to: ${relatedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`));
   assert.equal(await form.locator('[name="message"]').evaluate((el) => document.activeElement === el), true);
 }
@@ -185,12 +213,16 @@ try {
       assert.match(await page.locator('.nf-topline').innerText(), /Fuyong, Shenzhen/i);
       assert.match(await page.locator('.nf-footer').innerText(), /Contact/i);
       assert.doesNotMatch(await page.locator('.nf-footer').innerText(), /Precision Journal|Blueprint|Editions/i);
-      assert.equal(await page.locator('a[href="mailto:18340426@qq.com"]').count(), 2);
+      assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+      assert.match(bodyText, /Our inbox: 18340426@qq\.com/);
+      assert.match(await page.locator('.nf-footer').innerText(), /Inbox: 18340426@qq\.com/);
       const rfq = page.locator('[data-rfq-form]');
+      assert.equal(await rfq.getAttribute('id'), 'inquiry-form');
       assert.equal(await rfq.getAttribute('action'), 'https://formsubmit.co/18340426@qq.com');
       assert.equal(await rfq.getAttribute('method'), 'POST');
       assert.equal(await rfq.locator('[name="_captcha"]').inputValue(), 'false');
       assert.equal(await rfq.locator('[name="_next"]').inputValue(), 'https://jb100283.github.io/#quote');
+      assert.equal(await page.locator('#inq-status').getAttribute('role'), 'status');
       assert.equal(await rfq.locator('[data-rfq-status]').getAttribute('role'), 'status');
       assert.equal(await rfq.locator('[name="_honey"]').getAttribute('tabindex'), '-1');
     });
@@ -331,7 +363,9 @@ try {
         assert.equal(await page.locator('.nf-footer .nf-brand__mark').count(), 1);
         assert.equal(await page.locator('[data-rfq-form]').count(), 1);
         assert.equal(await page.locator('#quote').count(), 1);
-        assert.equal(await page.locator('a[href="mailto:18340426@qq.com"]').count(), 2);
+        assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+        assert.equal(await page.locator('#inquiry-form').count(), 1);
+        assert.equal(await page.locator('#inq-status').count(), 1);
         assert.equal(await page.locator('[data-rfq-form]').getAttribute('action'), 'https://formsubmit.co/18340426@qq.com');
         assert.equal(await page.locator('[data-rfq-form]').getAttribute('method'), 'POST');
         assert.equal(await page.locator('[data-rfq-form] [name="_next"]').inputValue(), `https://jb100283.github.io/${cfg.file}#quote`);
@@ -387,7 +421,6 @@ try {
       assert.equal(await page.locator('#projectDialog').evaluate((d) => d.open), false);
       assert.match(page.url(), /\/builds\.html$/);
       const form = page.locator('[data-rfq-form]');
-      assert.equal(await form.locator('[name="service"]').inputValue(), 'Turnkey PCBA');
       assert.match(await form.locator('[name="message"]').inputValue(), /Four-Element Microstrip Antenna Array/);
       assert.equal(await form.locator('[name="message"]').evaluate((el) => document.activeElement === el), true);
     });

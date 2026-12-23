@@ -309,8 +309,14 @@
     }
   }
   function clearErrors(form) {
-    ['name', 'email', 'company', 'service', 'message'].forEach((name) => fieldError(form, name, ''));
+    ['name', 'email', 'company', 'message'].forEach((name) => fieldError(form, name, ''));
   }
+
+  /* sxd25 inquiry integration — only these two values are site-specific. */
+  const SOURCE = '云汉';
+  const MY_EMAIL = '18340426@qq.com';
+  const SXD25_ENDPOINT = 'https://inquiry-proxy.cpu152650311.workers.dev/inquiry';
+
   function setupRfq() {
     const form = $('[data-rfq-form]');
     if (!form) return;
@@ -321,7 +327,6 @@
     const submitButton = $('button[type="submit"]', form);
     const submitLabel = $('[data-rfq-submit-label]', form);
     const defaultLabel = submitLabel ? submitLabel.textContent : '';
-    const endpoint = (form.getAttribute('action') || '').replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
     let submitting = false;
 
     function setStatus(message, state) {
@@ -336,10 +341,9 @@
       const rules = [
         ['name', (value) => value.trim().length >= 2, 'Please enter your name.'],
         ['email', (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()), 'Please enter a valid work email.'],
-        ['service', (value) => value.trim() !== '', 'Please choose a capability.'],
         ['message', (value) => value.trim().length >= 10, 'Tell us a little more — at least 10 characters.']
       ];
-      ['name', 'email', 'company', 'service', 'message'].forEach((name) => fieldError(form, name, ''));
+      ['name', 'email', 'company', 'message'].forEach((name) => fieldError(form, name, ''));
       rules.forEach(([name, test, message]) => {
         const control = form.elements.namedItem(name);
         const value = control ? String(control.value || '') : '';
@@ -361,48 +365,74 @@
       if (!validate()) return;
 
       const value = (name) => String(form.elements.namedItem(name)?.value || '').trim();
-      const email = value('email');
       const name = value('name');
+      const email = value('email');
       const company = value('company');
-      const service = value('service');
-      const payload = {
+      const message = value('message');
+      const honeypot = form.elements.namedItem('_honey');
+      const honey = honeypot ? String(honeypot.value || '') : '';
+
+      // ① FormSubmit: a copy of the inquiry goes to MY_EMAIL. The first
+      //    submission also triggers FormSubmit's one-time activation email.
+      const emailBody = new URLSearchParams();
+      const emailPayload = {
         name,
         email,
-        company: company || 'Not provided',
-        service,
-        message: value('message'),
-        page: window.location.pathname,
-        submitted_at: new Date().toISOString(),
-        _replyto: email,
-        _subject: `New PCB enquiry — ${service} — ${company || name}`,
+        company,
+        message,
+        _subject: `网站询盘 · ${name}`,
         _template: 'table',
         _captcha: 'false'
       };
-      const honeypot = form.elements.namedItem('_honey');
-      if (honeypot && honeypot.value) payload._honey = honeypot.value;
-
-      const body = new URLSearchParams();
-      Object.entries(payload).forEach(([key, entry]) => body.append(key, entry));
-      submitting = true;
-      if (submitButton) submitButton.disabled = true;
-      if (submitLabel) submitLabel.textContent = 'Sending brief';
-      form.setAttribute('aria-busy', 'true');
-      setStatus('Sending your brief…', 'sending');
+      Object.entries(emailPayload).forEach(([key, entry]) => emailBody.append(key, entry));
       const controller = new AbortController();
       const timeout = window.setTimeout(() => controller.abort(), 20000);
+      submitting = true;
+      if (submitButton) submitButton.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending inquiry';
+      form.setAttribute('aria-busy', 'true');
+      setStatus('Sending...', 'sending');
 
-      try {
-        if (!endpoint.startsWith('https://formsubmit.co/ajax/')) throw new Error('Inquiry endpoint is not configured.');
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body,
-          signal: controller.signal
-        });
+      const emailTask = fetch(`https://formsubmit.co/ajax/${MY_EMAIL}`, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: emailBody,
+        signal: controller.signal
+      }).catch(() => null);
+
+      // ② sxd25: the same inquiry is recorded in the class-wide system,
+      //    attributed to SOURCE (the student's name).
+      const classTask = fetch(SXD25_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          source: SOURCE,
+          name,
+          email,
+          company,
+          message,
+          site_url: window.location.origin,
+          page: window.location.pathname,
+          _honey: honey
+        }),
+        signal: controller.signal
+      }).catch(() => {
+        throw new Error('Network error — please try again.');
+      }).then(async (response) => {
         let data = {};
         try { data = await response.json(); } catch (parseError) { data = {}; }
-        const accepted = response.ok && (data.success === true || data.success === 'true');
-        if (!accepted) throw new Error('The inquiry service did not accept this submission.');
+        if (!response.ok) throw new Error(data.message || 'Please fill in name, email and message.');
+        return data;
+      });
+
+      try {
+        const [, classData] = await Promise.all([emailTask, classTask]);
+        const accepted = classData && (classData.success === true || classData.success === 'true' || classData.success === 1);
+        if (!accepted) {
+          throw new Error(classData && typeof classData.message === 'string'
+            ? classData.message
+            : 'Please fill in name, email and message.');
+        }
 
         submitting = false;
         setStatus('', '');
@@ -410,15 +440,20 @@
         if (success) {
           const nameTarget = $('[data-rfq-success-name]', success);
           if (nameTarget) nameTarget.textContent = firstName ? `, ${firstName}` : '';
+          const successMessage = $('[data-rfq-success-message]', success);
+          if (successMessage) successMessage.textContent = 'Thank you — your inquiry has been received.';
           form.hidden = true;
           success.hidden = false;
           success.focus({ preventScroll: false });
         }
-        showToast('Enquiry sent — we’ll reply by email.');
+        showToast('Thank you — your inquiry has been received.');
       } catch (error) {
         submitting = false;
-        setStatus('We couldn’t send your brief just now. Please try again, or email 18340426@qq.com directly.', 'error');
-        showToast('Enquiry not sent — please try again or email us.');
+        const reason = error && error.name === 'AbortError'
+          ? 'Network error — please try again.'
+          : (error && error.message ? error.message : 'Network error — please try again.');
+        setStatus(reason, 'error');
+        showToast('Enquiry not sent — please try again.');
       } finally {
         window.clearTimeout(timeout);
         if (submitButton) submitButton.disabled = false;
@@ -459,8 +494,12 @@
       form.reset();
     }
     clearErrors(form);
-    const service = form.elements.namedItem('service');
-    if (service && !service.value) service.value = 'Turnkey PCBA';
+    const inquiryStatus = $('[data-rfq-status]', form);
+    if (inquiryStatus) {
+      inquiryStatus.hidden = true;
+      inquiryStatus.textContent = '';
+      inquiryStatus.dataset.state = '';
+    }
     const message = form.elements.namedItem('message');
     if (message) {
       const line = `I'd like to discuss a build similar to: ${productName}.`;

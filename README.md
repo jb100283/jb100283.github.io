@@ -79,7 +79,7 @@ npm test                  # 交互测试 + axe 无障碍审计
 - **axe-core 4.14.1（WCAG 2 A/AA + 2.1 AA + best-practice）：17 个审计状态，0 违规**。状态：六个页面 × 桌面/移动共 12 个初始状态，首页桌面/移动产品弹窗 + 彩色灯箱共 4 个状态，加首页移动导航 1 个状态。栏目页使用 `sr-only` 的 h1 + 章节 h2，保持正确的标题层级。
 - 桌面 1440×1000 与移动 390×844 已截图目检；图片加载失败为 0。
 - GitHub Pages 已启用并强制 HTTPS；加入询盘接入后的线上复测与本地一致：六个页面全部返回 HTTP 200，交互 17/17、axe 17 个状态 0 违规（测试对线上网络瞬时重置做了有限的加载重试）。
-- **询盘真实端点探测：**FormSubmit 邮箱端点已用真实浏览器从本地与线上页面验证过（HTTP 200 / CORS 通过，激活前返回 `This form needs Activation`）。sxd25 班级系统端点 `https://inquiry-proxy.cpu152650311.workers.dev/inquiry` 的连通性与真实测试回执见部署后的补充记录；自动化测试对 FormSubmit 与班级系统两个请求均使用 mock 校验字段与成功/失败分支。
+- **询盘真实端点验证：**FormSubmit 邮箱端点已从线上页面真实请求，返回 `{"success":"true","message":"The form was submitted successfully."}`（HTTP 200 / CORS 通过；本机到 FormSubmit 约 49 秒，因此请求超时设为 90 秒并启用 keepalive；邮件是否进入 QQ 收件箱以邮箱为准）。班级统一询盘系统已用 `Name=TEST-01`、`Message=TEST from 云汉`、`source=云汉` 做真实 POST：HTTP 200，返回 `{"success":true,"message":"询盘已收到，我们会尽快回复！","debug":{"google_sheets":true,...}}`。本机网络访问 `workers.dev` 超时，这条测试由 GitHub Actions runner 发出并取回回执；浏览器端同一 payload 和成功/失败分支由自动化 mock 测试覆盖。
 
 > 以上是自动化与人工检查结论；正式上线前仍应由站点所有者核实文案数字、表单接收端、隐私说明与品牌使用。
 
@@ -155,6 +155,6 @@ D:\网站
 ## 已知边界
 
 - 数字（45,000 m²、600+ 人、32 层、12 oz、80,000 CPH、800 万点/日、98.7%、99.2%、60+ 国家、500,000+ 件等）与能力陈述来自所给素材及其英文改写；未独立核验，上线前请企业确认最新口径。
-- 询价表单按 sxd25 文档同时调用第三方 FormSubmit（发到 `18340426@qq.com`）与班级统一询盘系统（`source=云汉`）。上线前需在 QQ 邮箱点击一次 FormSubmit 激活邮件；未激活前邮件端点会要求激活。班级系统是外部 Cloudflare Worker，当前运行环境访问 `workers.dev` 端点连接超时，尚未取得真实成功回执；请在实际网络（访客浏览器）中验证，正式使用前核对第三方的数据与隐私条款。
+- 询价表单按 sxd25 文档同时调用第三方 FormSubmit（发到 `18340426@qq.com`）与班级统一询盘系统（`source=云汉`）。FormSubmit 端点已返回成功；班级系统已返回 `success:true` 且 `google_sheets:true`。本机运行环境访问 Cloudflare `workers.dev` 超时，所以从访客浏览器到班级系统的这一段需要在可访问 Workers 的网络里确认；正式使用前请核对两方第三方的数据与隐私条款。若邮箱未收到测试邮件，请在 QQ 邮箱搜索 FormSubmit 并点击激活链接（邮件到件可能延迟）。
 - NORTHTRACE 为本次演示的虚构品牌，不代表素材来源方；产品名与认证标志权利归其各自所有者。
 - 字体全部自托管 WOFF2，许可文本在 `assets/fonts/licenses/`；不请求 Google Fonts，不加载第三方脚本或统计。

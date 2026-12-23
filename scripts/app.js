@@ -386,7 +386,7 @@
       };
       Object.entries(emailPayload).forEach(([key, entry]) => emailBody.append(key, entry));
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 20000);
+      const timeout = window.setTimeout(() => controller.abort(), 90000);
       submitting = true;
       if (submitButton) submitButton.disabled = true;
       if (submitLabel) submitLabel.textContent = 'Sending inquiry';
@@ -397,6 +397,7 @@
         method: 'POST',
         headers: { Accept: 'application/json' },
         body: emailBody,
+        keepalive: true,
         signal: controller.signal
       }).catch(() => null);
 

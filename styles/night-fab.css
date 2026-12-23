@@ -812,3 +812,11 @@ h1, h2, h3, .nf-brand, .nf-stat__value, .nf-panel__head span, .nf-panel__head h3
   .nf-brand__mark, .nf-hero__seal { transition: none; }
   .nf-brand:hover .nf-brand__mark, .nf-hero:hover .nf-hero__seal { transform: none; filter: none; }
 }
+
+/* ── Email-delivery inquiry form ─────────────────────────────── */
+.rfq-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; padding: 0 !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+.nf-quote__status { color: var(--acid); font-weight: 500; }
+.nf-form .form-status { grid-column: 1 / -1; margin: 0; padding: 9px 11px; border: 1px solid rgba(241, 244, 237, .2); background: rgba(241, 244, 237, .045); color: #DDE7DE; font-family: var(--font-body); font-size: 12px; line-height: 1.6; }
+.nf-form .form-status[data-state="error"] { border-color: rgba(255, 123, 71, .55); background: rgba(255, 123, 71, .1); color: #FFE3D7; }
+.nf-form .form-status[data-state="sending"] { color: var(--acid); }
+.nf-form .nf-btn:disabled { opacity: .66; cursor: wait; transform: none; }

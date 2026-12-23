@@ -317,6 +317,19 @@
     const root = form.closest('[data-rfq-root]') || form.parentElement;
     const success = root ? $('[data-rfq-success]', root) : null;
     const resetButton = success ? $('[data-rfq-reset]', success) : null;
+    const status = $('[data-rfq-status]', form);
+    const submitButton = $('button[type="submit"]', form);
+    const submitLabel = $('[data-rfq-submit-label]', form);
+    const defaultLabel = submitLabel ? submitLabel.textContent : '';
+    const endpoint = (form.getAttribute('action') || '').replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+    let submitting = false;
+
+    function setStatus(message, state) {
+      if (!status) return;
+      status.textContent = message || '';
+      status.hidden = !message;
+      status.dataset.state = state || '';
+    }
 
     const validate = () => {
       let firstInvalid = null;
@@ -342,31 +355,93 @@
       return true;
     };
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (submitting) return;
       if (!validate()) return;
-      const firstName = String(form.elements.namedItem('name')?.value || '').trim().split(/\s+/)[0];
-      if (success) {
-        const nameTarget = $('[data-rfq-success-name]', success);
-        if (nameTarget) nameTarget.textContent = firstName ? `, ${firstName}` : '';
-        form.hidden = true;
-        success.hidden = false;
-        success.focus({ preventScroll: false });
-        showToast('Enquiry draft captured — this concept site does not send data.');
+
+      const value = (name) => String(form.elements.namedItem(name)?.value || '').trim();
+      const email = value('email');
+      const name = value('name');
+      const company = value('company');
+      const service = value('service');
+      const payload = {
+        name,
+        email,
+        company: company || 'Not provided',
+        service,
+        message: value('message'),
+        page: window.location.pathname,
+        submitted_at: new Date().toISOString(),
+        _replyto: email,
+        _subject: `New PCB enquiry — ${service} — ${company || name}`,
+        _template: 'table',
+        _captcha: 'false'
+      };
+      const honeypot = form.elements.namedItem('_honey');
+      if (honeypot && honeypot.value) payload._honey = honeypot.value;
+
+      const body = new URLSearchParams();
+      Object.entries(payload).forEach(([key, entry]) => body.append(key, entry));
+      submitting = true;
+      if (submitButton) submitButton.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending brief';
+      form.setAttribute('aria-busy', 'true');
+      setStatus('Sending your brief…', 'sending');
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 20000);
+
+      try {
+        if (!endpoint.startsWith('https://formsubmit.co/ajax/')) throw new Error('Inquiry endpoint is not configured.');
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body,
+          signal: controller.signal
+        });
+        let data = {};
+        try { data = await response.json(); } catch (parseError) { data = {}; }
+        const accepted = response.ok && (data.success === true || data.success === 'true');
+        if (!accepted) throw new Error('The inquiry service did not accept this submission.');
+
+        submitting = false;
+        setStatus('', '');
+        const firstName = name.split(/\s+/)[0];
+        if (success) {
+          const nameTarget = $('[data-rfq-success-name]', success);
+          if (nameTarget) nameTarget.textContent = firstName ? `, ${firstName}` : '';
+          form.hidden = true;
+          success.hidden = false;
+          success.focus({ preventScroll: false });
+        }
+        showToast('Enquiry sent — we’ll reply by email.');
+      } catch (error) {
+        submitting = false;
+        setStatus('We couldn’t send your brief just now. Please try again, or email 18340426@qq.com directly.', 'error');
+        showToast('Enquiry not sent — please try again or email us.');
+      } finally {
+        window.clearTimeout(timeout);
+        if (submitButton) submitButton.disabled = false;
+        if (submitLabel) submitLabel.textContent = defaultLabel;
+        form.removeAttribute('aria-busy');
       }
     });
     form.addEventListener('input', (event) => {
       const name = event.target && event.target.name;
       if (name) fieldError(form, name, '');
+      if (status && status.dataset.state === 'error') setStatus('', '');
     });
     form.addEventListener('change', (event) => {
       const name = event.target && event.target.name;
       if (name) fieldError(form, name, '');
+      if (status && status.dataset.state === 'error') setStatus('', '');
     });
     if (resetButton && success) {
       resetButton.addEventListener('click', () => {
         form.reset();
         clearErrors(form);
+        setStatus('', '');
+        if (submitLabel) submitLabel.textContent = defaultLabel;
         success.hidden = true;
         form.hidden = false;
         form.elements.namedItem('name')?.focus();

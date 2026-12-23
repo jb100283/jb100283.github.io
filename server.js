@@ -76,8 +76,8 @@ const server = http.createServer(async (req, res) => {
       'Cache-Control': longCache ? 'public, max-age=86400' : 'no-cache',
       'ETag': etag,
       'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co"
     });
     if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(filePath).pipe(res);
@@ -88,5 +88,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Passport Bazaar is running at http://${HOST}:${PORT}`);
+  console.log(`JB / NORTHTRACE site is running at http://${HOST}:${PORT}`);
 });

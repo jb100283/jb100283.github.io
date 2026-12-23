@@ -336,6 +336,7 @@ h1, h2, h3, .nf-brand, .nf-stat__value, .nf-panel__head span, .nf-panel__head h3
 .nf-form__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px 18px; padding-top: 2px; }
 .nf-form__actions .form-note { flex: 1 1 165px; color: #85938A; }
 .nf-form .nf-btn { min-height: 50px; padding-inline: 23px; }
+.nf-form .nf-btn:hover { transform: none; }
 .nf-success { padding: 5px 2px 8px; }
 .nf-success .nf-kicker { margin-bottom: 15px; }
 .nf-success .rfq-success__mark { border-color: var(--acid); color: var(--acid); }

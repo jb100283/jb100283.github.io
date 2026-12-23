@@ -43,6 +43,18 @@ async function gotoWithRetry(page, url) {
   }
   throw lastError;
 }
+async function waitForScrollSettle(page, timeout = 10000) {
+  await page.waitForFunction(() => {
+    const y = Math.round(window.scrollY);
+    const now = performance.now();
+    if (window.__rfqLastY !== y) {
+      window.__rfqLastY = y;
+      window.__rfqLastTime = now;
+      return false;
+    }
+    return now - (window.__rfqLastTime || 0) > 350;
+  }, null, { timeout, polling: 100 });
+}
 async function installFormMock(page) {
   async function readPayload(request) {
     const raw = request.postData() || '';
@@ -83,6 +95,7 @@ async function open(options = {}) {
 }
 
 async function fillAndSubmitRfq(page) {
+  await waitForScrollSettle(page);
   const form = page.locator('[data-rfq-form]');
   const emailBefore = emailRequests.length;
   const classBefore = classRequests.length;
@@ -105,6 +118,7 @@ async function fillAndSubmitRfq(page) {
   await form.locator('[name="name"]').fill('Alex Morgan');
   await form.locator('[name="company"]').fill('Example Systems');
   await form.locator('[name="message"]').fill('Six-layer control board, 2,000 units per year. Gerber and BOM available on request.');
+  await page.mouse.move(2, 2);
   await form.locator('button[type="submit"]').click();
   const success = page.locator('[data-rfq-success]');
   await success.waitFor({ state: 'visible', timeout: 5000 });
@@ -158,6 +172,7 @@ async function fillAndSubmitRfq(page) {
     await form.locator('[name="email"]').fill('jamie@example.com');
     await form.locator('[name="company"]').fill('Example Labs');
     await form.locator('[name="message"]').fill('Please review the stack-up for our new sensor board.');
+    await page.mouse.move(2, 2);
     await form.locator('button[type="submit"]').click();
     const status = page.locator('[data-rfq-status]');
     await page.locator('[data-rfq-status][data-state="error"]').waitFor({ state: 'visible', timeout: 5000 });
@@ -193,6 +208,7 @@ async function modalAndPrefill(page) {
   await page.waitForTimeout(160);
   assert.equal(await dialog.evaluate((d) => d.open), false);
   await page.waitForTimeout(850);
+  await waitForScrollSettle(page);
   const form = page.locator('[data-rfq-form]');
   assert.match(await form.locator('[name="message"]').inputValue(), new RegExp(`I'd like to discuss a build similar to: ${relatedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.`));
   assert.equal(await form.locator('[name="message"]').evaluate((el) => document.activeElement === el), true);
